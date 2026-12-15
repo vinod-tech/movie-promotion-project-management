@@ -1,0 +1,6 @@
+{
+  "name": "Movie Promotion Project Management System",
+  "description": "Centralized theatrical and digital movie promotion project management, master checklist governance, and hierarchical approval workflows for iHorse Pictures.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

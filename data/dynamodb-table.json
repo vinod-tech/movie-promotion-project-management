@@ -1,0 +1,2368 @@
+[
+  {
+    "PK": "USER#mem-ih-exec",
+    "SK": "META",
+    "entityType": "TEAM_MEMBER",
+    "data": {
+      "id": "mem-ih-exec",
+      "name": "Meera Nair",
+      "title": "VP, Theatrical Marketing",
+      "org": "iHorse",
+      "roleType": "Creative Director",
+      "email": "meera.nair@ihorsepictures.com",
+      "avatarUrl": "/src/assets/images/avatar_ihorse_director_1796231135898.jpg"
+    },
+    "updatedAt": "2026-12-04T06:28:40.524Z"
+  },
+  {
+    "PK": "USER#mem-ih-lead",
+    "SK": "META",
+    "entityType": "TEAM_MEMBER",
+    "data": {
+      "id": "mem-ih-lead",
+      "name": "Arjun Deshmukh",
+      "title": "Campaign Lead",
+      "org": "iHorse",
+      "roleType": "Team Lead",
+      "email": "arjun.d@ihorsepictures.com"
+    },
+    "updatedAt": "2026-12-04T06:28:40.524Z"
+  },
+  {
+    "PK": "USER#mem-ih-social",
+    "SK": "META",
+    "entityType": "TEAM_MEMBER",
+    "data": {
+      "id": "mem-ih-social",
+      "name": "Sana Kapoor",
+      "title": "Digital & Social Strategist",
+      "org": "iHorse",
+      "roleType": "Executor",
+      "email": "sana.kapoor@ihorsepictures.com"
+    },
+    "updatedAt": "2026-12-04T06:28:40.524Z"
+  },
+  {
+    "PK": "USER#mem-ih-pr",
+    "SK": "META",
+    "entityType": "TEAM_MEMBER",
+    "data": {
+      "id": "mem-ih-pr",
+      "name": "Rohan Malhotra",
+      "title": "Publicity & Press Manager",
+      "org": "iHorse",
+      "roleType": "Executor",
+      "email": "rohan.m@ihorsepictures.com"
+    },
+    "updatedAt": "2026-12-04T06:28:40.524Z"
+  },
+  {
+    "PK": "USER#mem-prod-exec",
+    "SK": "META",
+    "entityType": "TEAM_MEMBER",
+    "data": {
+      "id": "mem-prod-exec",
+      "name": "Elena Vance",
+      "title": "Executive Producer",
+      "org": "Production",
+      "roleType": "Executive Approver",
+      "email": "elena.vance@horizonfilms.studio",
+      "avatarUrl": "/src/assets/images/avatar_studio_producer_1796231135521.jpg"
+    },
+    "updatedAt": "2026-12-04T06:28:40.524Z"
+  },
+  {
+    "PK": "USER#mem-prod-line",
+    "SK": "META",
+    "entityType": "TEAM_MEMBER",
+    "data": {
+      "id": "mem-prod-line",
+      "name": "Vikram Sethi",
+      "title": "Line Producer & EPK Unit",
+      "org": "Production",
+      "roleType": "Team Lead",
+      "email": "vikram.sethi@horizonfilms.studio"
+    },
+    "updatedAt": "2026-12-04T06:28:40.524Z"
+  },
+  {
+    "PK": "USER#mem-prod-talent",
+    "SK": "META",
+    "entityType": "TEAM_MEMBER",
+    "data": {
+      "id": "mem-prod-talent",
+      "name": "Clara Lin",
+      "title": "Talent & Unit Coordinator",
+      "org": "Production",
+      "roleType": "Executor",
+      "email": "clara.lin@horizonfilms.studio"
+    },
+    "updatedAt": "2026-12-04T06:28:40.524Z"
+  },
+  {
+    "PK": "MASTER_TASK#mt-01",
+    "SK": "META",
+    "entityType": "MASTER_TASK",
+    "data": {
+      "id": "mt-01",
+      "code": "PRE-101",
+      "title": "Campaign Positioning & Key Messaging Bible",
+      "phase": "Pre-Release & Teaser",
+      "description": "Establish target audience segments, logline hierarchy, title treatment guidelines, and regional positioning notes.",
+      "defaultTeam": "iHorse",
+      "defaultOffsetDays": -110,
+      "priority": "Critical",
+      "approvalTiers": 3,
+      "defaultApprovers": [
+        {
+          "tier": 1,
+          "roleLabel": "Campaign / Unit Lead",
+          "org": "iHorse",
+          "approverId": "mem-ih-lead",
+          "approverName": "Arjun Deshmukh"
+        },
+        {
+          "tier": 2,
+          "roleLabel": "iHorse Creative Director",
+          "org": "iHorse",
+          "approverId": "mem-ih-exec",
+          "approverName": "Meera Nair"
+        },
+        {
+          "tier": 3,
+          "roleLabel": "Production Executive Sign-Off",
+          "org": "Production",
+          "approverId": "mem-prod-exec",
+          "approverName": "Elena Vance"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c-1",
+          "label": "Audience segmentation deck finalized",
+          "required": true
+        },
+        {
+          "id": "c-2",
+          "label": "Legal billing block & credit order verified",
+          "required": true
+        },
+        {
+          "id": "c-3",
+          "label": "Tagline localization options reviewed",
+          "required": false
+        }
+      ],
+      "active": true,
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    "updatedAt": "2026-11-01T10:00:00.000Z"
+  },
+  {
+    "PK": "MASTER_TASK#mt-02",
+    "SK": "META",
+    "entityType": "MASTER_TASK",
+    "data": {
+      "id": "mt-02",
+      "code": "PRE-102",
+      "title": "Unit Still Photography & BTS Package Delivery",
+      "phase": "Pre-Release & Teaser",
+      "description": "Production unit delivers color-graded hero stills, portrait gallery, and behind-the-scenes B-roll reels.",
+      "defaultTeam": "Production",
+      "defaultOffsetDays": -95,
+      "priority": "High",
+      "approvalTiers": 2,
+      "defaultApprovers": [
+        {
+          "tier": 1,
+          "roleLabel": "Campaign / Unit Lead",
+          "org": "iHorse",
+          "approverId": "mem-ih-lead",
+          "approverName": "Arjun Deshmukh"
+        },
+        {
+          "tier": 2,
+          "roleLabel": "iHorse Creative Director",
+          "org": "iHorse",
+          "approverId": "mem-ih-exec",
+          "approverName": "Meera Nair"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c-4",
+          "label": "Minimum 40 RAW + graded hero stills uploaded",
+          "required": true
+        },
+        {
+          "id": "c-5",
+          "label": "Talent image-kill approvals signed off",
+          "required": true
+        },
+        {
+          "id": "c-6",
+          "label": "BTS assembly reel (15 min) with timecode log",
+          "required": true
+        }
+      ],
+      "active": true,
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    "updatedAt": "2026-11-01T10:00:00.000Z"
+  },
+  {
+    "PK": "MASTER_TASK#mt-03",
+    "SK": "META",
+    "entityType": "MASTER_TASK",
+    "data": {
+      "id": "mt-03",
+      "code": "PRE-103",
+      "title": "First-Look Motion Poster & Announcement Teaser",
+      "phase": "Pre-Release & Teaser",
+      "description": "Create 15-second vertical and widescreen announcement asset for trade press and studio social launch.",
+      "defaultTeam": "iHorse",
+      "defaultOffsetDays": -85,
+      "priority": "High",
+      "approvalTiers": 3,
+      "defaultApprovers": [
+        {
+          "tier": 1,
+          "roleLabel": "Campaign / Unit Lead",
+          "org": "iHorse",
+          "approverId": "mem-ih-lead",
+          "approverName": "Arjun Deshmukh"
+        },
+        {
+          "tier": 2,
+          "roleLabel": "iHorse Creative Director",
+          "org": "iHorse",
+          "approverId": "mem-ih-exec",
+          "approverName": "Meera Nair"
+        },
+        {
+          "tier": 3,
+          "roleLabel": "Production Executive Sign-Off",
+          "org": "Production",
+          "approverId": "mem-prod-exec",
+          "approverName": "Elena Vance"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c-7",
+          "label": "16:9 and 9:16 motion masters exported",
+          "required": true
+        },
+        {
+          "id": "c-8",
+          "label": "Sound mix leveled to -14 LUFS social spec",
+          "required": true
+        },
+        {
+          "id": "c-9",
+          "label": "Press release quote approved by Director",
+          "required": false
+        }
+      ],
+      "active": true,
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    "updatedAt": "2026-11-01T10:00:00.000Z"
+  },
+  {
+    "PK": "MASTER_TASK#mt-04",
+    "SK": "META",
+    "entityType": "MASTER_TASK",
+    "data": {
+      "id": "mt-04",
+      "code": "TRL-201",
+      "title": "Theatrical Trailer Cutdown & MPAA / Censor Clearance",
+      "phase": "Trailer & Key Art",
+      "description": "Edit primary 2m15s theatrical trailer, secure censor green-band card, and deliver DCP trailer package.",
+      "defaultTeam": "iHorse",
+      "defaultOffsetDays": -65,
+      "priority": "Critical",
+      "approvalTiers": 3,
+      "defaultApprovers": [
+        {
+          "tier": 1,
+          "roleLabel": "Campaign / Unit Lead",
+          "org": "iHorse",
+          "approverId": "mem-ih-lead",
+          "approverName": "Arjun Deshmukh"
+        },
+        {
+          "tier": 2,
+          "roleLabel": "iHorse Creative Director",
+          "org": "iHorse",
+          "approverId": "mem-ih-exec",
+          "approverName": "Meera Nair"
+        },
+        {
+          "tier": 3,
+          "roleLabel": "Production Executive Sign-Off",
+          "org": "Production",
+          "approverId": "mem-prod-exec",
+          "approverName": "Elena Vance"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c-10",
+          "label": "Picture lock & 5.1 theatrical mix complete",
+          "required": true
+        },
+        {
+          "id": "c-11",
+          "label": "Music licensing & cue sheet cleared",
+          "required": true
+        },
+        {
+          "id": "c-12",
+          "label": "DCP encryption & exhibitor delivery confirmed",
+          "required": true
+        }
+      ],
+      "active": true,
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    "updatedAt": "2026-11-01T10:00:00.000Z"
+  },
+  {
+    "PK": "MASTER_TASK#mt-05",
+    "SK": "META",
+    "entityType": "MASTER_TASK",
+    "data": {
+      "id": "mt-05",
+      "code": "TRL-202",
+      "title": "Main Theatrical One-Sheet & OOH Billboard Key Art",
+      "phase": "Trailer & Key Art",
+      "description": "Design hero theatrical one-sheet, IMAX/PLF variant, and transit/billboard mechanicals.",
+      "defaultTeam": "iHorse",
+      "defaultOffsetDays": -58,
+      "priority": "Critical",
+      "approvalTiers": 3,
+      "defaultApprovers": [
+        {
+          "tier": 1,
+          "roleLabel": "Campaign / Unit Lead",
+          "org": "iHorse",
+          "approverId": "mem-ih-lead",
+          "approverName": "Arjun Deshmukh"
+        },
+        {
+          "tier": 2,
+          "roleLabel": "iHorse Creative Director",
+          "org": "iHorse",
+          "approverId": "mem-ih-exec",
+          "approverName": "Meera Nair"
+        },
+        {
+          "tier": 3,
+          "roleLabel": "Production Executive Sign-Off",
+          "org": "Production",
+          "approverId": "mem-prod-exec",
+          "approverName": "Elena Vance"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c-13",
+          "label": "27x40 theatrical print mechanicals verified",
+          "required": true
+        },
+        {
+          "id": "c-14",
+          "label": "Billing block legal font size compliance checked",
+          "required": true
+        },
+        {
+          "id": "c-15",
+          "label": "Digital ticketing partner crop kit exported",
+          "required": false
+        }
+      ],
+      "active": true,
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    "updatedAt": "2026-11-01T10:00:00.000Z"
+  },
+  {
+    "PK": "MASTER_TASK#mt-06",
+    "SK": "META",
+    "entityType": "MASTER_TASK",
+    "data": {
+      "id": "mt-06",
+      "code": "TRL-203",
+      "title": "Character Featurettes & Director Commentary Cut",
+      "phase": "Trailer & Key Art",
+      "description": "Assemble two 90-second cast and filmmaker featurettes utilizing production EPK interviews.",
+      "defaultTeam": "Production",
+      "defaultOffsetDays": -45,
+      "priority": "Standard",
+      "approvalTiers": 2,
+      "defaultApprovers": [
+        {
+          "tier": 1,
+          "roleLabel": "Campaign / Unit Lead",
+          "org": "iHorse",
+          "approverId": "mem-ih-lead",
+          "approverName": "Arjun Deshmukh"
+        },
+        {
+          "tier": 2,
+          "roleLabel": "iHorse Creative Director",
+          "org": "iHorse",
+          "approverId": "mem-ih-exec",
+          "approverName": "Meera Nair"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c-16",
+          "label": "Clip clearance from post-production house",
+          "required": true
+        },
+        {
+          "id": "c-17",
+          "label": "Subtitles and closed captions (.SRT) attached",
+          "required": true
+        }
+      ],
+      "active": true,
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    "updatedAt": "2026-11-01T10:00:00.000Z"
+  },
+  {
+    "PK": "MASTER_TASK#mt-07",
+    "SK": "META",
+    "entityType": "MASTER_TASK",
+    "data": {
+      "id": "mt-07",
+      "code": "PRS-301",
+      "title": "International Press Kit & Production Notes",
+      "phase": "Press & Junket",
+      "description": "Compile full cast bios, director Q&A, technical production notes, and high-res press portal pack.",
+      "defaultTeam": "Production",
+      "defaultOffsetDays": -40,
+      "priority": "High",
+      "approvalTiers": 2,
+      "defaultApprovers": [
+        {
+          "tier": 1,
+          "roleLabel": "Campaign / Unit Lead",
+          "org": "iHorse",
+          "approverId": "mem-ih-lead",
+          "approverName": "Arjun Deshmukh"
+        },
+        {
+          "tier": 2,
+          "roleLabel": "iHorse Creative Director",
+          "org": "iHorse",
+          "approverId": "mem-ih-exec",
+          "approverName": "Meera Nair"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c-18",
+          "label": "Cast & crew filmographies fact-checked",
+          "required": true
+        },
+        {
+          "id": "c-19",
+          "label": "Press portal download links tested",
+          "required": true
+        }
+      ],
+      "active": true,
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    "updatedAt": "2026-11-01T10:00:00.000Z"
+  },
+  {
+    "PK": "MASTER_TASK#mt-08",
+    "SK": "META",
+    "entityType": "MASTER_TASK",
+    "data": {
+      "id": "mt-08",
+      "code": "PRS-302",
+      "title": "Principal Cast Press Junket & Media Schedule",
+      "phase": "Press & Junket",
+      "description": "Coordinate two-day press junket, broadcast satellite tour, and print roundtable slots.",
+      "defaultTeam": "iHorse",
+      "defaultOffsetDays": -21,
+      "priority": "Critical",
+      "approvalTiers": 3,
+      "defaultApprovers": [
+        {
+          "tier": 1,
+          "roleLabel": "Campaign / Unit Lead",
+          "org": "iHorse",
+          "approverId": "mem-ih-lead",
+          "approverName": "Arjun Deshmukh"
+        },
+        {
+          "tier": 2,
+          "roleLabel": "iHorse Creative Director",
+          "org": "iHorse",
+          "approverId": "mem-ih-exec",
+          "approverName": "Meera Nair"
+        },
+        {
+          "tier": 3,
+          "roleLabel": "Production Executive Sign-Off",
+          "org": "Production",
+          "approverId": "mem-prod-exec",
+          "approverName": "Elena Vance"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c-20",
+          "label": "Talent availability & glam/travel locked",
+          "required": true
+        },
+        {
+          "id": "c-21",
+          "label": "Embargo dates communicated to all outlets",
+          "required": true
+        },
+        {
+          "id": "c-22",
+          "label": "Step-and-repeat backdrop artwork installed",
+          "required": false
+        }
+      ],
+      "active": true,
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    "updatedAt": "2026-11-01T10:00:00.000Z"
+  },
+  {
+    "PK": "MASTER_TASK#mt-09",
+    "SK": "META",
+    "entityType": "MASTER_TASK",
+    "data": {
+      "id": "mt-09",
+      "code": "DIG-401",
+      "title": "Paid Social Flighting & Creator Seeding Brief",
+      "phase": "Digital & Social",
+      "description": "Launch awareness and ticket-intent paid media flights across YouTube, Instagram, and TikTok.",
+      "defaultTeam": "iHorse",
+      "defaultOffsetDays": -28,
+      "priority": "High",
+      "approvalTiers": 2,
+      "defaultApprovers": [
+        {
+          "tier": 1,
+          "roleLabel": "Campaign / Unit Lead",
+          "org": "iHorse",
+          "approverId": "mem-ih-lead",
+          "approverName": "Arjun Deshmukh"
+        },
+        {
+          "tier": 2,
+          "roleLabel": "iHorse Creative Director",
+          "org": "iHorse",
+          "approverId": "mem-ih-exec",
+          "approverName": "Meera Nair"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c-23",
+          "label": "UTM tracking & ticketing pixel verified",
+          "required": true
+        },
+        {
+          "id": "c-24",
+          "label": "12 vertical cutdowns sized and captioned",
+          "required": true
+        }
+      ],
+      "active": true,
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    "updatedAt": "2026-11-01T10:00:00.000Z"
+  },
+  {
+    "PK": "MASTER_TASK#mt-10",
+    "SK": "META",
+    "entityType": "MASTER_TASK",
+    "data": {
+      "id": "mt-10",
+      "code": "DIG-402",
+      "title": "Talent Social Takeover & Countdown Reels",
+      "phase": "Digital & Social",
+      "description": "Deliver pre-cleared social assets directly to lead talent reps for T-7 day countdown posting.",
+      "defaultTeam": "Production",
+      "defaultOffsetDays": -10,
+      "priority": "High",
+      "approvalTiers": 2,
+      "defaultApprovers": [
+        {
+          "tier": 1,
+          "roleLabel": "Campaign / Unit Lead",
+          "org": "iHorse",
+          "approverId": "mem-ih-lead",
+          "approverName": "Arjun Deshmukh"
+        },
+        {
+          "tier": 2,
+          "roleLabel": "iHorse Creative Director",
+          "org": "iHorse",
+          "approverId": "mem-ih-exec",
+          "approverName": "Meera Nair"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c-25",
+          "label": "Talent copy & tag handles confirmed",
+          "required": true
+        },
+        {
+          "id": "c-26",
+          "label": "Regional ticketing link shorteners generated",
+          "required": true
+        }
+      ],
+      "active": true,
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    "updatedAt": "2026-11-01T10:00:00.000Z"
+  },
+  {
+    "PK": "MASTER_TASK#mt-11",
+    "SK": "META",
+    "entityType": "MASTER_TASK",
+    "data": {
+      "id": "mt-11",
+      "code": "PRM-501",
+      "title": "Red Carpet World Premiere & Screening Logistics",
+      "phase": "Premiere & Theatrical",
+      "description": "Manage venue buyout, VIP guest list, red carpet press line, and post-screening Q&A.",
+      "defaultTeam": "iHorse",
+      "defaultOffsetDays": -4,
+      "priority": "Critical",
+      "approvalTiers": 3,
+      "defaultApprovers": [
+        {
+          "tier": 1,
+          "roleLabel": "Campaign / Unit Lead",
+          "org": "iHorse",
+          "approverId": "mem-ih-lead",
+          "approverName": "Arjun Deshmukh"
+        },
+        {
+          "tier": 2,
+          "roleLabel": "iHorse Creative Director",
+          "org": "iHorse",
+          "approverId": "mem-ih-exec",
+          "approverName": "Meera Nair"
+        },
+        {
+          "tier": 3,
+          "roleLabel": "Production Executive Sign-Off",
+          "org": "Production",
+          "approverId": "mem-prod-exec",
+          "approverName": "Elena Vance"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c-27",
+          "label": "KDM security keys delivered to premiere theater",
+          "required": true
+        },
+        {
+          "id": "c-28",
+          "label": "Press credential check-in roster locked",
+          "required": true
+        },
+        {
+          "id": "c-29",
+          "label": "Security & talent arrival run-of-show signed",
+          "required": true
+        }
+      ],
+      "active": true,
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    "updatedAt": "2026-11-01T10:00:00.000Z"
+  },
+  {
+    "PK": "MASTER_TASK#mt-12",
+    "SK": "META",
+    "entityType": "MASTER_TASK",
+    "data": {
+      "id": "mt-12",
+      "code": "PRM-502",
+      "title": "Opening Weekend Exhibitor Standees & Lobby Audio",
+      "phase": "Premiere & Theatrical",
+      "description": "Confirm multiplex lobby standees, digital foyer screens, and exhibitor promotional tie-ins are live.",
+      "defaultTeam": "iHorse",
+      "defaultOffsetDays": -2,
+      "priority": "Standard",
+      "approvalTiers": 1,
+      "defaultApprovers": [
+        {
+          "tier": 1,
+          "roleLabel": "Campaign / Unit Lead",
+          "org": "iHorse",
+          "approverId": "mem-ih-lead",
+          "approverName": "Arjun Deshmukh"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c-30",
+          "label": "Top 50 circuit foyer audit photos logged",
+          "required": true
+        },
+        {
+          "id": "c-31",
+          "label": "Concession combo co-promo verified",
+          "required": false
+        }
+      ],
+      "active": true,
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    "updatedAt": "2026-11-01T10:00:00.000Z"
+  },
+  {
+    "PK": "MASTER_TASK#mt-13",
+    "SK": "META",
+    "entityType": "MASTER_TASK",
+    "data": {
+      "id": "mt-13",
+      "code": "PST-601",
+      "title": "Review Quote TV & Social Acclaim Spots",
+      "phase": "Post-Release & Awards",
+      "description": "Cut 15s and 30s acclaim spots featuring verified critic pull-quotes for Week 2 holdover momentum.",
+      "defaultTeam": "iHorse",
+      "defaultOffsetDays": 5,
+      "priority": "High",
+      "approvalTiers": 2,
+      "defaultApprovers": [
+        {
+          "tier": 1,
+          "roleLabel": "Campaign / Unit Lead",
+          "org": "iHorse",
+          "approverId": "mem-ih-lead",
+          "approverName": "Arjun Deshmukh"
+        },
+        {
+          "tier": 2,
+          "roleLabel": "iHorse Creative Director",
+          "org": "iHorse",
+          "approverId": "mem-ih-exec",
+          "approverName": "Meera Nair"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c-32",
+          "label": "Critic quote permissions & outlet credits cleared",
+          "required": true
+        },
+        {
+          "id": "c-33",
+          "label": "Now Playing end-slate updated",
+          "required": true
+        }
+      ],
+      "active": true,
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    "updatedAt": "2026-11-01T10:00:00.000Z"
+  },
+  {
+    "PK": "MASTER_TASK#mt-14",
+    "SK": "META",
+    "entityType": "MASTER_TASK",
+    "data": {
+      "id": "mt-14",
+      "code": "PST-602",
+      "title": "FYC & Guild Screening Campaign Package",
+      "phase": "Post-Release & Awards",
+      "description": "Prepare digital screener watermarks, screenplay PDF, and Q&A calendar for awards consideration.",
+      "defaultTeam": "Production",
+      "defaultOffsetDays": 21,
+      "priority": "Standard",
+      "approvalTiers": 3,
+      "defaultApprovers": [
+        {
+          "tier": 1,
+          "roleLabel": "Campaign / Unit Lead",
+          "org": "iHorse",
+          "approverId": "mem-ih-lead",
+          "approverName": "Arjun Deshmukh"
+        },
+        {
+          "tier": 2,
+          "roleLabel": "iHorse Creative Director",
+          "org": "iHorse",
+          "approverId": "mem-ih-exec",
+          "approverName": "Meera Nair"
+        },
+        {
+          "tier": 3,
+          "roleLabel": "Production Executive Sign-Off",
+          "org": "Production",
+          "approverId": "mem-prod-exec",
+          "approverName": "Elena Vance"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c-34",
+          "label": "Guild-compliant screenplay PDF formatted",
+          "required": true
+        },
+        {
+          "id": "c-35",
+          "label": "Encrypted screener portal tested",
+          "required": true
+        }
+      ],
+      "active": true,
+      "updatedAt": "2026-11-01T10:00:00.000Z"
+    },
+    "updatedAt": "2026-11-01T10:00:00.000Z"
+  },
+  {
+    "PK": "PROJECT#proj-obsidian",
+    "SK": "META",
+    "entityType": "PROJECT",
+    "data": {
+      "id": "proj-obsidian",
+      "code": "IHP-2026-01",
+      "title": "The Obsidian Horizon",
+      "director": "Siddharth Rao",
+      "productionHouse": "Horizon Films & iHorse Originals",
+      "genre": "Sci-Fi Thriller",
+      "releaseDate": "2027-01-15",
+      "territory": "Global Theatrical (NA / EMEA / APAC)",
+      "budgetTier": "Tentpole",
+      "status": "Active Campaign",
+      "posterUrl": "/src/assets/images/poster_obsidian_horizon_1796231133411.jpg",
+      "synopsis": "A deep-ocean acoustic surveyor uncovers an ancient monolithic signal off the North Atlantic volcanic shelf.",
+      "approvalHierarchy": [
+        {
+          "tier": 1,
+          "roleLabel": "Campaign / Unit Lead",
+          "org": "iHorse",
+          "approverId": "mem-ih-lead",
+          "approverName": "Arjun Deshmukh"
+        },
+        {
+          "tier": 2,
+          "roleLabel": "iHorse Creative Director",
+          "org": "iHorse",
+          "approverId": "mem-ih-exec",
+          "approverName": "Meera Nair"
+        },
+        {
+          "tier": 3,
+          "roleLabel": "Production Executive Sign-Off",
+          "org": "Production",
+          "approverId": "mem-prod-exec",
+          "approverName": "Elena Vance"
+        }
+      ],
+      "teamMemberIds": [
+        "mem-ih-exec",
+        "mem-ih-lead",
+        "mem-ih-social",
+        "mem-ih-pr",
+        "mem-prod-exec",
+        "mem-prod-line",
+        "mem-prod-talent"
+      ],
+      "createdAt": "2026-10-01T09:00:00.000Z",
+      "updatedAt": "2026-12-01T14:20:00.000Z"
+    },
+    "updatedAt": "2026-12-01T14:20:00.000Z"
+  },
+  {
+    "PK": "PROJECT#proj-monsoon",
+    "SK": "META",
+    "entityType": "PROJECT",
+    "data": {
+      "id": "proj-monsoon",
+      "code": "IHP-2026-02",
+      "title": "Monsoon Letters",
+      "director": "Ananya Chatterjee",
+      "productionHouse": "Calcutta Frame Collective",
+      "genre": "Period Drama",
+      "releaseDate": "2026-12-18",
+      "territory": "India & Diaspora Circuits",
+      "budgetTier": "Prestige Indie",
+      "status": "Release Week",
+      "posterUrl": "/src/assets/images/poster_monsoon_letters_1796231134840.jpg",
+      "synopsis": "Two strangers exchange unsent letters left inside a mountain railway compartment during the 1974 monsoon.",
+      "approvalHierarchy": [
+        {
+          "tier": 1,
+          "roleLabel": "Campaign / Unit Lead",
+          "org": "iHorse",
+          "approverId": "mem-ih-lead",
+          "approverName": "Arjun Deshmukh"
+        },
+        {
+          "tier": 2,
+          "roleLabel": "iHorse Creative Director",
+          "org": "iHorse",
+          "approverId": "mem-ih-exec",
+          "approverName": "Meera Nair"
+        },
+        {
+          "tier": 3,
+          "roleLabel": "Production Executive Sign-Off",
+          "org": "Production",
+          "approverId": "mem-prod-exec",
+          "approverName": "Elena Vance"
+        }
+      ],
+      "teamMemberIds": [
+        "mem-ih-exec",
+        "mem-ih-lead",
+        "mem-ih-pr",
+        "mem-prod-exec",
+        "mem-prod-talent"
+      ],
+      "createdAt": "2026-09-12T08:00:00.000Z",
+      "updatedAt": "2026-12-02T08:00:00.000Z"
+    },
+    "updatedAt": "2026-12-02T08:00:00.000Z"
+  },
+  {
+    "PK": "PROJECT#proj-velocity",
+    "SK": "META",
+    "entityType": "PROJECT",
+    "data": {
+      "id": "proj-velocity",
+      "code": "IHP-2027-03",
+      "title": "Velocity 94",
+      "director": "Marcus Lindqvist",
+      "productionHouse": "Apex Garage Pictures",
+      "genre": "Sports Documentary",
+      "releaseDate": "2027-03-05",
+      "territory": "North America & UK IMAX",
+      "budgetTier": "Mid-Budget",
+      "status": "Onboarding",
+      "posterUrl": "/src/assets/images/poster_velocity_ninetyfour_1796231134786.jpg",
+      "synopsis": "Archival 35mm chronicle of an underdog privateer engineering team pursuing endurance racing glory in 1994.",
+      "approvalHierarchy": [
+        {
+          "tier": 1,
+          "roleLabel": "Campaign / Unit Lead",
+          "org": "iHorse",
+          "approverId": "mem-ih-lead",
+          "approverName": "Arjun Deshmukh"
+        },
+        {
+          "tier": 2,
+          "roleLabel": "iHorse Creative Director",
+          "org": "iHorse",
+          "approverId": "mem-ih-exec",
+          "approverName": "Meera Nair"
+        },
+        {
+          "tier": 3,
+          "roleLabel": "Production Executive Sign-Off",
+          "org": "Production",
+          "approverId": "mem-prod-exec",
+          "approverName": "Elena Vance"
+        }
+      ],
+      "teamMemberIds": [
+        "mem-ih-exec",
+        "mem-ih-lead",
+        "mem-ih-social",
+        "mem-prod-line",
+        "mem-prod-exec"
+      ],
+      "createdAt": "2026-11-20T11:30:00.000Z",
+      "updatedAt": "2026-11-30T16:10:00.000Z"
+    },
+    "updatedAt": "2026-11-30T16:10:00.000Z"
+  },
+  {
+    "PK": "PROJECT#proj-obsidian",
+    "SK": "TASK#proj-obsidian-mt-01",
+    "entityType": "PROJECT_TASK",
+    "data": {
+      "id": "proj-obsidian-mt-01",
+      "projectId": "proj-obsidian",
+      "masterTaskId": "mt-01",
+      "code": "PRE-101",
+      "title": "Campaign Positioning & Key Messaging Bible",
+      "phase": "Pre-Release & Teaser",
+      "description": "Establish target audience segments, logline hierarchy, title treatment guidelines, and regional positioning notes.",
+      "team": "iHorse",
+      "assigneeId": "mem-ih-lead",
+      "assigneeName": "Arjun Deshmukh",
+      "dueDate": "2026-09-27",
+      "priority": "Critical",
+      "status": "Approved",
+      "currentTier": 3,
+      "maxTiers": 3,
+      "approvalChain": [
+        {
+          "tier": 1,
+          "roleLabel": "Campaign / Unit Lead",
+          "org": "iHorse",
+          "approverId": "mem-ih-lead",
+          "approverName": "Arjun Deshmukh"
+        },
+        {
+          "tier": 2,
+          "roleLabel": "iHorse Creative Director",
+          "org": "iHorse",
+          "approverId": "mem-ih-exec",
+          "approverName": "Meera Nair"
+        },
+        {
+          "tier": 3,
+          "roleLabel": "Production Executive Sign-Off",
+          "org": "Production",
+          "approverId": "mem-prod-exec",
+          "approverName": "Elena Vance"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c-1",
+          "label": "Audience segmentation deck finalized",
+          "required": true,
+          "completed": true,
+          "completedBy": "Arjun Deshmukh",
+          "completedAt": "2026-10-12T11:00:00.000Z"
+        },
+        {
+          "id": "c-2",
+          "label": "Legal billing block & credit order verified",
+          "required": true,
+          "completed": true,
+          "completedBy": "Arjun Deshmukh",
+          "completedAt": "2026-10-12T11:00:00.000Z"
+        },
+        {
+          "id": "c-3",
+          "label": "Tagline localization options reviewed",
+          "required": false,
+          "completed": true,
+          "completedBy": "Arjun Deshmukh",
+          "completedAt": "2026-10-12T11:00:00.000Z"
+        }
+      ],
+      "executionNotes": "Approved by Horizon Films legal & iHorse positioning council.",
+      "deliverableUrl": "https://assets.ihorsepictures.com/obsidian/messaging-bible-v4",
+      "auditLog": [
+        {
+          "id": "aud-ob-1",
+          "timestamp": "2026-10-10T09:00:00.000Z",
+          "actorId": "mem-ih-lead",
+          "actorName": "Arjun Deshmukh",
+          "actorRole": "Campaign Lead",
+          "action": "Submitted",
+          "note": "Messaging bible & legal credit block ready for review.",
+          "tier": 1
+        },
+        {
+          "id": "aud-ob-2",
+          "timestamp": "2026-10-12T15:30:00.000Z",
+          "actorId": "mem-prod-exec",
+          "actorName": "Elena Vance",
+          "actorRole": "Executive Producer",
+          "action": "Final Approved",
+          "note": "Cleared for global localization.",
+          "tier": 3
+        }
+      ],
+      "updatedAt": "2026-12-01T14:20:00.000Z"
+    },
+    "updatedAt": "2026-12-01T14:20:00.000Z"
+  },
+  {
+    "PK": "PROJECT#proj-obsidian",
+    "SK": "TASK#proj-obsidian-mt-02",
+    "entityType": "PROJECT_TASK",
+    "data": {
+      "id": "proj-obsidian-mt-02",
+      "projectId": "proj-obsidian",
+      "masterTaskId": "mt-02",
+      "code": "PRE-102",
+      "title": "Unit Still Photography & BTS Package Delivery",
+      "phase": "Pre-Release & Teaser",
+      "description": "Production unit delivers color-graded hero stills, portrait gallery, and behind-the-scenes B-roll reels.",
+      "team": "Production",
+      "assigneeId": "mem-prod-line",
+      "assigneeName": "Vikram Sethi",
+      "dueDate": "2026-10-12",
+      "priority": "High",
+      "status": "Approved",
+      "currentTier": 2,
+      "maxTiers": 2,
+      "approvalChain": [
+        {
+          "tier": 1,
+          "roleLabel": "Campaign / Unit Lead",
+          "org": "iHorse",
+          "approverId": "mem-ih-lead",
+          "approverName": "Arjun Deshmukh"
+        },
+        {
+          "tier": 2,
+          "roleLabel": "iHorse Creative Director",
+          "org": "iHorse",
+          "approverId": "mem-ih-exec",
+          "approverName": "Meera Nair"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c-4",
+          "label": "Minimum 40 RAW + graded hero stills uploaded",
+          "required": true,
+          "completed": true
+        },
+        {
+          "id": "c-5",
+          "label": "Talent image-kill approvals signed off",
+          "required": true,
+          "completed": true
+        },
+        {
+          "id": "c-6",
+          "label": "BTS assembly reel (15 min) with timecode log",
+          "required": true,
+          "completed": true
+        }
+      ],
+      "executionNotes": "48 graded stills & 18 min BTS reel uploaded to studio vault.",
+      "deliverableUrl": "https://vault.horizonfilms.studio/obsidian/unit-stills",
+      "auditLog": [
+        {
+          "id": "aud-proj-obsidian-mt-02-init",
+          "timestamp": "2026-10-01T09:00:00.000Z",
+          "actorId": "mem-ih-lead",
+          "actorName": "Arjun Deshmukh",
+          "actorRole": "Campaign Lead",
+          "action": "Created",
+          "note": "Instantiated from Master Library (PRE-102)"
+        }
+      ],
+      "updatedAt": "2026-12-01T14:20:00.000Z"
+    },
+    "updatedAt": "2026-12-01T14:20:00.000Z"
+  },
+  {
+    "PK": "PROJECT#proj-obsidian",
+    "SK": "TASK#proj-obsidian-mt-04",
+    "entityType": "PROJECT_TASK",
+    "data": {
+      "id": "proj-obsidian-mt-04",
+      "projectId": "proj-obsidian",
+      "masterTaskId": "mt-04",
+      "code": "TRL-201",
+      "title": "Theatrical Trailer Cutdown & MPAA / Censor Clearance",
+      "phase": "Trailer & Key Art",
+      "description": "Edit primary 2m15s theatrical trailer, secure censor green-band card, and deliver DCP trailer package.",
+      "team": "iHorse",
+      "assigneeId": "mem-ih-lead",
+      "assigneeName": "Arjun Deshmukh",
+      "dueDate": "2026-11-11",
+      "priority": "Critical",
+      "status": "Pending L2 Review",
+      "currentTier": 2,
+      "maxTiers": 3,
+      "approvalChain": [
+        {
+          "tier": 1,
+          "roleLabel": "Campaign / Unit Lead",
+          "org": "iHorse",
+          "approverId": "mem-ih-lead",
+          "approverName": "Arjun Deshmukh"
+        },
+        {
+          "tier": 2,
+          "roleLabel": "iHorse Creative Director",
+          "org": "iHorse",
+          "approverId": "mem-ih-exec",
+          "approverName": "Meera Nair"
+        },
+        {
+          "tier": 3,
+          "roleLabel": "Production Executive Sign-Off",
+          "org": "Production",
+          "approverId": "mem-prod-exec",
+          "approverName": "Elena Vance"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c-10",
+          "label": "Picture lock & 5.1 theatrical mix complete",
+          "required": true,
+          "completed": true
+        },
+        {
+          "id": "c-11",
+          "label": "Music licensing & cue sheet cleared",
+          "required": true,
+          "completed": true
+        },
+        {
+          "id": "c-12",
+          "label": "DCP encryption & exhibitor delivery confirmed",
+          "required": true,
+          "completed": true
+        }
+      ],
+      "executionNotes": "Theatrical Cut v7 passed L1 review; cue sheet cleared with music supervisor.",
+      "deliverableUrl": "https://frame.ihorsepictures.com/obsidian-trailer-v7",
+      "auditLog": [
+        {
+          "id": "aud-ob-4-1",
+          "timestamp": "2026-11-28T10:15:00.000Z",
+          "actorId": "mem-ih-social",
+          "actorName": "Sana Kapoor",
+          "actorRole": "Digital & Social Strategist",
+          "action": "Submitted",
+          "note": "Uploaded 5.1 DCP mix and green-band slate.",
+          "tier": 1
+        },
+        {
+          "id": "aud-ob-4-2",
+          "timestamp": "2026-11-29T16:45:00.000Z",
+          "actorId": "mem-ih-lead",
+          "actorName": "Arjun Deshmukh",
+          "actorRole": "Campaign Lead",
+          "action": "Approved Tier",
+          "note": "L1 technical spec & loudness verified. Advancing to Creative Director.",
+          "tier": 1
+        }
+      ],
+      "updatedAt": "2026-12-01T14:20:00.000Z"
+    },
+    "updatedAt": "2026-12-01T14:20:00.000Z"
+  },
+  {
+    "PK": "PROJECT#proj-obsidian",
+    "SK": "TASK#proj-obsidian-mt-05",
+    "entityType": "PROJECT_TASK",
+    "data": {
+      "id": "proj-obsidian-mt-05",
+      "projectId": "proj-obsidian",
+      "masterTaskId": "mt-05",
+      "code": "TRL-202",
+      "title": "Main Theatrical One-Sheet & OOH Billboard Key Art",
+      "phase": "Trailer & Key Art",
+      "description": "Design hero theatrical one-sheet, IMAX/PLF variant, and transit/billboard mechanicals.",
+      "team": "iHorse",
+      "assigneeId": "mem-ih-social",
+      "assigneeName": "Sana Kapoor",
+      "dueDate": "2026-11-18",
+      "priority": "Critical",
+      "status": "Pending L3 Sign-Off",
+      "currentTier": 3,
+      "maxTiers": 3,
+      "approvalChain": [
+        {
+          "tier": 1,
+          "roleLabel": "Campaign / Unit Lead",
+          "org": "iHorse",
+          "approverId": "mem-ih-lead",
+          "approverName": "Arjun Deshmukh"
+        },
+        {
+          "tier": 2,
+          "roleLabel": "iHorse Creative Director",
+          "org": "iHorse",
+          "approverId": "mem-ih-exec",
+          "approverName": "Meera Nair"
+        },
+        {
+          "tier": 3,
+          "roleLabel": "Production Executive Sign-Off",
+          "org": "Production",
+          "approverId": "mem-prod-exec",
+          "approverName": "Elena Vance"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c-13",
+          "label": "27x40 theatrical print mechanicals verified",
+          "required": true,
+          "completed": true
+        },
+        {
+          "id": "c-14",
+          "label": "Billing block legal font size compliance checked",
+          "required": true,
+          "completed": true
+        },
+        {
+          "id": "c-15",
+          "label": "Digital ticketing partner crop kit exported",
+          "required": false,
+          "completed": true
+        }
+      ],
+      "executionNotes": "27x40 IMAX & standard one-sheets approved by Meera Nair. Ready for Producer sign-off.",
+      "deliverableUrl": "https://assets.ihorsepictures.com/obsidian/one-sheet-final",
+      "auditLog": [
+        {
+          "id": "aud-ob-5-1",
+          "timestamp": "2026-11-25T11:00:00.000Z",
+          "actorId": "mem-ih-social",
+          "actorName": "Sana Kapoor",
+          "actorRole": "Digital & Social Strategist",
+          "action": "Submitted",
+          "note": "Key art mechanicals uploaded.",
+          "tier": 1
+        },
+        {
+          "id": "aud-ob-5-2",
+          "timestamp": "2026-11-30T09:20:00.000Z",
+          "actorId": "mem-ih-exec",
+          "actorName": "Meera Nair",
+          "actorRole": "VP, Theatrical Marketing",
+          "action": "Approved Tier",
+          "note": "Typography & volcanic horizon lighting look theatrical. Sending to Elena for final studio lock.",
+          "tier": 2
+        }
+      ],
+      "updatedAt": "2026-12-01T14:20:00.000Z"
+    },
+    "updatedAt": "2026-12-01T14:20:00.000Z"
+  },
+  {
+    "PK": "PROJECT#proj-obsidian",
+    "SK": "TASK#proj-obsidian-mt-07",
+    "entityType": "PROJECT_TASK",
+    "data": {
+      "id": "proj-obsidian-mt-07",
+      "projectId": "proj-obsidian",
+      "masterTaskId": "mt-07",
+      "code": "PRS-301",
+      "title": "International Press Kit & Production Notes",
+      "phase": "Press & Junket",
+      "description": "Compile full cast bios, director Q&A, technical production notes, and high-res press portal pack.",
+      "team": "Production",
+      "assigneeId": "mem-prod-talent",
+      "assigneeName": "Clara Lin",
+      "dueDate": "2026-12-06",
+      "priority": "High",
+      "status": "Revision Requested",
+      "currentTier": 1,
+      "maxTiers": 2,
+      "approvalChain": [
+        {
+          "tier": 1,
+          "roleLabel": "Campaign / Unit Lead",
+          "org": "iHorse",
+          "approverId": "mem-ih-lead",
+          "approverName": "Arjun Deshmukh"
+        },
+        {
+          "tier": 2,
+          "roleLabel": "iHorse Creative Director",
+          "org": "iHorse",
+          "approverId": "mem-ih-exec",
+          "approverName": "Meera Nair"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c-18",
+          "label": "Cast & crew filmographies fact-checked",
+          "required": true,
+          "completed": true
+        },
+        {
+          "id": "c-19",
+          "label": "Press portal download links tested",
+          "required": true,
+          "completed": false
+        }
+      ],
+      "executionNotes": "Draft 2 press kit uploaded; updating cinematographer credit bio.",
+      "deliverableUrl": "https://vault.horizonfilms.studio/obsidian/press-kit-v2",
+      "auditLog": [
+        {
+          "id": "aud-ob-7-1",
+          "timestamp": "2026-11-27T14:00:00.000Z",
+          "actorId": "mem-prod-talent",
+          "actorName": "Clara Lin",
+          "actorRole": "Talent & Unit Coordinator",
+          "action": "Submitted",
+          "note": "Initial press notes submitted.",
+          "tier": 1
+        },
+        {
+          "id": "aud-ob-7-2",
+          "timestamp": "2026-11-28T09:30:00.000Z",
+          "actorId": "mem-ih-lead",
+          "actorName": "Arjun Deshmukh",
+          "actorRole": "Campaign Lead",
+          "action": "Revision Requested",
+          "note": "Please verify press portal download links for EMEA journalists and update lead composer bio.",
+          "tier": 1
+        }
+      ],
+      "updatedAt": "2026-12-01T14:20:00.000Z"
+    },
+    "updatedAt": "2026-12-01T14:20:00.000Z"
+  },
+  {
+    "PK": "PROJECT#proj-obsidian",
+    "SK": "TASK#proj-obsidian-mt-09",
+    "entityType": "PROJECT_TASK",
+    "data": {
+      "id": "proj-obsidian-mt-09",
+      "projectId": "proj-obsidian",
+      "masterTaskId": "mt-09",
+      "code": "DIG-401",
+      "title": "Paid Social Flighting & Creator Seeding Brief",
+      "phase": "Digital & Social",
+      "description": "Launch awareness and ticket-intent paid media flights across YouTube, Instagram, and TikTok.",
+      "team": "iHorse",
+      "assigneeId": "mem-ih-social",
+      "assigneeName": "Sana Kapoor",
+      "dueDate": "2026-12-18",
+      "priority": "High",
+      "status": "In Execution",
+      "currentTier": 0,
+      "maxTiers": 2,
+      "approvalChain": [
+        {
+          "tier": 1,
+          "roleLabel": "Campaign / Unit Lead",
+          "org": "iHorse",
+          "approverId": "mem-ih-lead",
+          "approverName": "Arjun Deshmukh"
+        },
+        {
+          "tier": 2,
+          "roleLabel": "iHorse Creative Director",
+          "org": "iHorse",
+          "approverId": "mem-ih-exec",
+          "approverName": "Meera Nair"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c-23",
+          "label": "UTM tracking & ticketing pixel verified",
+          "required": true,
+          "completed": true
+        },
+        {
+          "id": "c-24",
+          "label": "12 vertical cutdowns sized and captioned",
+          "required": true,
+          "completed": false
+        }
+      ],
+      "executionNotes": "Pixel tracking active; finalizing 4 remaining TikTok vertical edits.",
+      "deliverableUrl": "",
+      "auditLog": [
+        {
+          "id": "aud-proj-obsidian-mt-09-init",
+          "timestamp": "2026-10-01T09:00:00.000Z",
+          "actorId": "mem-ih-lead",
+          "actorName": "Arjun Deshmukh",
+          "actorRole": "Campaign Lead",
+          "action": "Created",
+          "note": "Instantiated from Master Library (DIG-401)"
+        }
+      ],
+      "updatedAt": "2026-12-01T14:20:00.000Z"
+    },
+    "updatedAt": "2026-12-01T14:20:00.000Z"
+  },
+  {
+    "PK": "PROJECT#proj-obsidian",
+    "SK": "TASK#proj-obsidian-mt-08",
+    "entityType": "PROJECT_TASK",
+    "data": {
+      "id": "proj-obsidian-mt-08",
+      "projectId": "proj-obsidian",
+      "masterTaskId": "mt-08",
+      "code": "PRS-302",
+      "title": "Principal Cast Press Junket & Media Schedule",
+      "phase": "Press & Junket",
+      "description": "Coordinate two-day press junket, broadcast satellite tour, and print roundtable slots.",
+      "team": "iHorse",
+      "assigneeId": "mem-ih-pr",
+      "assigneeName": "Rohan Malhotra",
+      "dueDate": "2026-12-25",
+      "priority": "Critical",
+      "status": "Not Started",
+      "currentTier": 0,
+      "maxTiers": 3,
+      "approvalChain": [
+        {
+          "tier": 1,
+          "roleLabel": "Campaign / Unit Lead",
+          "org": "iHorse",
+          "approverId": "mem-ih-lead",
+          "approverName": "Arjun Deshmukh"
+        },
+        {
+          "tier": 2,
+          "roleLabel": "iHorse Creative Director",
+          "org": "iHorse",
+          "approverId": "mem-ih-exec",
+          "approverName": "Meera Nair"
+        },
+        {
+          "tier": 3,
+          "roleLabel": "Production Executive Sign-Off",
+          "org": "Production",
+          "approverId": "mem-prod-exec",
+          "approverName": "Elena Vance"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c-20",
+          "label": "Talent availability & glam/travel locked",
+          "required": true,
+          "completed": false
+        },
+        {
+          "id": "c-21",
+          "label": "Embargo dates communicated to all outlets",
+          "required": true,
+          "completed": false
+        },
+        {
+          "id": "c-22",
+          "label": "Step-and-repeat backdrop artwork installed",
+          "required": false,
+          "completed": false
+        }
+      ],
+      "executionNotes": "",
+      "deliverableUrl": "",
+      "auditLog": [
+        {
+          "id": "aud-proj-obsidian-mt-08-init",
+          "timestamp": "2026-10-01T09:00:00.000Z",
+          "actorId": "mem-ih-lead",
+          "actorName": "Arjun Deshmukh",
+          "actorRole": "Campaign Lead",
+          "action": "Created",
+          "note": "Instantiated from Master Library (PRS-302)"
+        }
+      ],
+      "updatedAt": "2026-12-01T14:20:00.000Z"
+    },
+    "updatedAt": "2026-12-01T14:20:00.000Z"
+  },
+  {
+    "PK": "PROJECT#proj-obsidian",
+    "SK": "TASK#proj-obsidian-mt-11",
+    "entityType": "PROJECT_TASK",
+    "data": {
+      "id": "proj-obsidian-mt-11",
+      "projectId": "proj-obsidian",
+      "masterTaskId": "mt-11",
+      "code": "PRM-501",
+      "title": "Red Carpet World Premiere & Screening Logistics",
+      "phase": "Premiere & Theatrical",
+      "description": "Manage venue buyout, VIP guest list, red carpet press line, and post-screening Q&A.",
+      "team": "iHorse",
+      "assigneeId": "mem-ih-pr",
+      "assigneeName": "Rohan Malhotra",
+      "dueDate": "2027-01-11",
+      "priority": "Critical",
+      "status": "Not Started",
+      "currentTier": 0,
+      "maxTiers": 3,
+      "approvalChain": [
+        {
+          "tier": 1,
+          "roleLabel": "Campaign / Unit Lead",
+          "org": "iHorse",
+          "approverId": "mem-ih-lead",
+          "approverName": "Arjun Deshmukh"
+        },
+        {
+          "tier": 2,
+          "roleLabel": "iHorse Creative Director",
+          "org": "iHorse",
+          "approverId": "mem-ih-exec",
+          "approverName": "Meera Nair"
+        },
+        {
+          "tier": 3,
+          "roleLabel": "Production Executive Sign-Off",
+          "org": "Production",
+          "approverId": "mem-prod-exec",
+          "approverName": "Elena Vance"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c-27",
+          "label": "KDM security keys delivered to premiere theater",
+          "required": true,
+          "completed": false
+        },
+        {
+          "id": "c-28",
+          "label": "Press credential check-in roster locked",
+          "required": true,
+          "completed": false
+        },
+        {
+          "id": "c-29",
+          "label": "Security & talent arrival run-of-show signed",
+          "required": true,
+          "completed": false
+        }
+      ],
+      "executionNotes": "",
+      "deliverableUrl": "",
+      "auditLog": [
+        {
+          "id": "aud-proj-obsidian-mt-11-init",
+          "timestamp": "2026-10-01T09:00:00.000Z",
+          "actorId": "mem-ih-lead",
+          "actorName": "Arjun Deshmukh",
+          "actorRole": "Campaign Lead",
+          "action": "Created",
+          "note": "Instantiated from Master Library (PRM-501)"
+        }
+      ],
+      "updatedAt": "2026-12-01T14:20:00.000Z"
+    },
+    "updatedAt": "2026-12-01T14:20:00.000Z"
+  },
+  {
+    "PK": "PROJECT#proj-monsoon",
+    "SK": "TASK#proj-monsoon-mt-01",
+    "entityType": "PROJECT_TASK",
+    "data": {
+      "id": "proj-monsoon-mt-01",
+      "projectId": "proj-monsoon",
+      "masterTaskId": "mt-01",
+      "code": "PRE-101",
+      "title": "Campaign Positioning & Key Messaging Bible",
+      "phase": "Pre-Release & Teaser",
+      "description": "Establish target audience segments, logline hierarchy, title treatment guidelines, and regional positioning notes.",
+      "team": "iHorse",
+      "assigneeId": "mem-ih-lead",
+      "assigneeName": "Arjun Deshmukh",
+      "dueDate": "2026-08-30",
+      "priority": "Critical",
+      "status": "Approved",
+      "currentTier": 3,
+      "maxTiers": 3,
+      "approvalChain": [
+        {
+          "tier": 1,
+          "roleLabel": "Campaign / Unit Lead",
+          "org": "iHorse",
+          "approverId": "mem-ih-lead",
+          "approverName": "Arjun Deshmukh"
+        },
+        {
+          "tier": 2,
+          "roleLabel": "iHorse Creative Director",
+          "org": "iHorse",
+          "approverId": "mem-ih-exec",
+          "approverName": "Meera Nair"
+        },
+        {
+          "tier": 3,
+          "roleLabel": "Production Executive Sign-Off",
+          "org": "Production",
+          "approverId": "mem-prod-exec",
+          "approverName": "Elena Vance"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c-1",
+          "label": "Audience segmentation deck finalized",
+          "required": true,
+          "completed": true
+        },
+        {
+          "id": "c-2",
+          "label": "Legal billing block & credit order verified",
+          "required": true,
+          "completed": true
+        },
+        {
+          "id": "c-3",
+          "label": "Tagline localization options reviewed",
+          "required": false,
+          "completed": true
+        }
+      ],
+      "executionNotes": "",
+      "deliverableUrl": "",
+      "auditLog": [
+        {
+          "id": "aud-proj-monsoon-mt-01-init",
+          "timestamp": "2026-09-12T08:00:00.000Z",
+          "actorId": "mem-ih-lead",
+          "actorName": "Arjun Deshmukh",
+          "actorRole": "Campaign Lead",
+          "action": "Created",
+          "note": "Instantiated from Master Library (PRE-101)"
+        }
+      ],
+      "updatedAt": "2026-12-02T08:00:00.000Z"
+    },
+    "updatedAt": "2026-12-02T08:00:00.000Z"
+  },
+  {
+    "PK": "PROJECT#proj-monsoon",
+    "SK": "TASK#proj-monsoon-mt-04",
+    "entityType": "PROJECT_TASK",
+    "data": {
+      "id": "proj-monsoon-mt-04",
+      "projectId": "proj-monsoon",
+      "masterTaskId": "mt-04",
+      "code": "TRL-201",
+      "title": "Theatrical Trailer Cutdown & MPAA / Censor Clearance",
+      "phase": "Trailer & Key Art",
+      "description": "Edit primary 2m15s theatrical trailer, secure censor green-band card, and deliver DCP trailer package.",
+      "team": "iHorse",
+      "assigneeId": "mem-ih-lead",
+      "assigneeName": "Arjun Deshmukh",
+      "dueDate": "2026-10-14",
+      "priority": "Critical",
+      "status": "Approved",
+      "currentTier": 3,
+      "maxTiers": 3,
+      "approvalChain": [
+        {
+          "tier": 1,
+          "roleLabel": "Campaign / Unit Lead",
+          "org": "iHorse",
+          "approverId": "mem-ih-lead",
+          "approverName": "Arjun Deshmukh"
+        },
+        {
+          "tier": 2,
+          "roleLabel": "iHorse Creative Director",
+          "org": "iHorse",
+          "approverId": "mem-ih-exec",
+          "approverName": "Meera Nair"
+        },
+        {
+          "tier": 3,
+          "roleLabel": "Production Executive Sign-Off",
+          "org": "Production",
+          "approverId": "mem-prod-exec",
+          "approverName": "Elena Vance"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c-10",
+          "label": "Picture lock & 5.1 theatrical mix complete",
+          "required": true,
+          "completed": true
+        },
+        {
+          "id": "c-11",
+          "label": "Music licensing & cue sheet cleared",
+          "required": true,
+          "completed": true
+        },
+        {
+          "id": "c-12",
+          "label": "DCP encryption & exhibitor delivery confirmed",
+          "required": true,
+          "completed": true
+        }
+      ],
+      "executionNotes": "",
+      "deliverableUrl": "",
+      "auditLog": [
+        {
+          "id": "aud-proj-monsoon-mt-04-init",
+          "timestamp": "2026-09-12T08:00:00.000Z",
+          "actorId": "mem-ih-lead",
+          "actorName": "Arjun Deshmukh",
+          "actorRole": "Campaign Lead",
+          "action": "Created",
+          "note": "Instantiated from Master Library (TRL-201)"
+        }
+      ],
+      "updatedAt": "2026-12-02T08:00:00.000Z"
+    },
+    "updatedAt": "2026-12-02T08:00:00.000Z"
+  },
+  {
+    "PK": "PROJECT#proj-monsoon",
+    "SK": "TASK#proj-monsoon-mt-05",
+    "entityType": "PROJECT_TASK",
+    "data": {
+      "id": "proj-monsoon-mt-05",
+      "projectId": "proj-monsoon",
+      "masterTaskId": "mt-05",
+      "code": "TRL-202",
+      "title": "Main Theatrical One-Sheet & OOH Billboard Key Art",
+      "phase": "Trailer & Key Art",
+      "description": "Design hero theatrical one-sheet, IMAX/PLF variant, and transit/billboard mechanicals.",
+      "team": "iHorse",
+      "assigneeId": "mem-ih-social",
+      "assigneeName": "Sana Kapoor",
+      "dueDate": "2026-10-21",
+      "priority": "Critical",
+      "status": "Approved",
+      "currentTier": 3,
+      "maxTiers": 3,
+      "approvalChain": [
+        {
+          "tier": 1,
+          "roleLabel": "Campaign / Unit Lead",
+          "org": "iHorse",
+          "approverId": "mem-ih-lead",
+          "approverName": "Arjun Deshmukh"
+        },
+        {
+          "tier": 2,
+          "roleLabel": "iHorse Creative Director",
+          "org": "iHorse",
+          "approverId": "mem-ih-exec",
+          "approverName": "Meera Nair"
+        },
+        {
+          "tier": 3,
+          "roleLabel": "Production Executive Sign-Off",
+          "org": "Production",
+          "approverId": "mem-prod-exec",
+          "approverName": "Elena Vance"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c-13",
+          "label": "27x40 theatrical print mechanicals verified",
+          "required": true,
+          "completed": true
+        },
+        {
+          "id": "c-14",
+          "label": "Billing block legal font size compliance checked",
+          "required": true,
+          "completed": true
+        },
+        {
+          "id": "c-15",
+          "label": "Digital ticketing partner crop kit exported",
+          "required": false,
+          "completed": true
+        }
+      ],
+      "executionNotes": "",
+      "deliverableUrl": "",
+      "auditLog": [
+        {
+          "id": "aud-proj-monsoon-mt-05-init",
+          "timestamp": "2026-09-12T08:00:00.000Z",
+          "actorId": "mem-ih-lead",
+          "actorName": "Arjun Deshmukh",
+          "actorRole": "Campaign Lead",
+          "action": "Created",
+          "note": "Instantiated from Master Library (TRL-202)"
+        }
+      ],
+      "updatedAt": "2026-12-02T08:00:00.000Z"
+    },
+    "updatedAt": "2026-12-02T08:00:00.000Z"
+  },
+  {
+    "PK": "PROJECT#proj-monsoon",
+    "SK": "TASK#proj-monsoon-mt-08",
+    "entityType": "PROJECT_TASK",
+    "data": {
+      "id": "proj-monsoon-mt-08",
+      "projectId": "proj-monsoon",
+      "masterTaskId": "mt-08",
+      "code": "PRS-302",
+      "title": "Principal Cast Press Junket & Media Schedule",
+      "phase": "Press & Junket",
+      "description": "Coordinate two-day press junket, broadcast satellite tour, and print roundtable slots.",
+      "team": "iHorse",
+      "assigneeId": "mem-ih-pr",
+      "assigneeName": "Rohan Malhotra",
+      "dueDate": "2026-11-27",
+      "priority": "Critical",
+      "status": "Approved",
+      "currentTier": 3,
+      "maxTiers": 3,
+      "approvalChain": [
+        {
+          "tier": 1,
+          "roleLabel": "Campaign / Unit Lead",
+          "org": "iHorse",
+          "approverId": "mem-ih-lead",
+          "approverName": "Arjun Deshmukh"
+        },
+        {
+          "tier": 2,
+          "roleLabel": "iHorse Creative Director",
+          "org": "iHorse",
+          "approverId": "mem-ih-exec",
+          "approverName": "Meera Nair"
+        },
+        {
+          "tier": 3,
+          "roleLabel": "Production Executive Sign-Off",
+          "org": "Production",
+          "approverId": "mem-prod-exec",
+          "approverName": "Elena Vance"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c-20",
+          "label": "Talent availability & glam/travel locked",
+          "required": true,
+          "completed": true
+        },
+        {
+          "id": "c-21",
+          "label": "Embargo dates communicated to all outlets",
+          "required": true,
+          "completed": true
+        },
+        {
+          "id": "c-22",
+          "label": "Step-and-repeat backdrop artwork installed",
+          "required": false,
+          "completed": true
+        }
+      ],
+      "executionNotes": "",
+      "deliverableUrl": "",
+      "auditLog": [
+        {
+          "id": "aud-proj-monsoon-mt-08-init",
+          "timestamp": "2026-09-12T08:00:00.000Z",
+          "actorId": "mem-ih-lead",
+          "actorName": "Arjun Deshmukh",
+          "actorRole": "Campaign Lead",
+          "action": "Created",
+          "note": "Instantiated from Master Library (PRS-302)"
+        }
+      ],
+      "updatedAt": "2026-12-02T08:00:00.000Z"
+    },
+    "updatedAt": "2026-12-02T08:00:00.000Z"
+  },
+  {
+    "PK": "PROJECT#proj-monsoon",
+    "SK": "TASK#proj-monsoon-mt-10",
+    "entityType": "PROJECT_TASK",
+    "data": {
+      "id": "proj-monsoon-mt-10",
+      "projectId": "proj-monsoon",
+      "masterTaskId": "mt-10",
+      "code": "DIG-402",
+      "title": "Talent Social Takeover & Countdown Reels",
+      "phase": "Digital & Social",
+      "description": "Deliver pre-cleared social assets directly to lead talent reps for T-7 day countdown posting.",
+      "team": "Production",
+      "assigneeId": "mem-prod-talent",
+      "assigneeName": "Clara Lin",
+      "dueDate": "2026-12-08",
+      "priority": "High",
+      "status": "Pending L1 Review",
+      "currentTier": 1,
+      "maxTiers": 2,
+      "approvalChain": [
+        {
+          "tier": 1,
+          "roleLabel": "Campaign / Unit Lead",
+          "org": "iHorse",
+          "approverId": "mem-ih-lead",
+          "approverName": "Arjun Deshmukh"
+        },
+        {
+          "tier": 2,
+          "roleLabel": "iHorse Creative Director",
+          "org": "iHorse",
+          "approverId": "mem-ih-exec",
+          "approverName": "Meera Nair"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c-25",
+          "label": "Talent copy & tag handles confirmed",
+          "required": true,
+          "completed": true
+        },
+        {
+          "id": "c-26",
+          "label": "Regional ticketing link shorteners generated",
+          "required": true,
+          "completed": true
+        }
+      ],
+      "executionNotes": "Lead cast countdown reels scheduled; ticketing shorteners attached.",
+      "deliverableUrl": "https://assets.ihorsepictures.com/monsoon/countdown-reels",
+      "auditLog": [
+        {
+          "id": "aud-ml-10-1",
+          "timestamp": "2026-12-01T17:00:00.000Z",
+          "actorId": "mem-prod-talent",
+          "actorName": "Clara Lin",
+          "actorRole": "Talent & Unit Coordinator",
+          "action": "Submitted",
+          "note": "All 7 talent reel cuts delivered for L1 lead verification.",
+          "tier": 1
+        }
+      ],
+      "updatedAt": "2026-12-02T08:00:00.000Z"
+    },
+    "updatedAt": "2026-12-02T08:00:00.000Z"
+  },
+  {
+    "PK": "PROJECT#proj-monsoon",
+    "SK": "TASK#proj-monsoon-mt-11",
+    "entityType": "PROJECT_TASK",
+    "data": {
+      "id": "proj-monsoon-mt-11",
+      "projectId": "proj-monsoon",
+      "masterTaskId": "mt-11",
+      "code": "PRM-501",
+      "title": "Red Carpet World Premiere & Screening Logistics",
+      "phase": "Premiere & Theatrical",
+      "description": "Manage venue buyout, VIP guest list, red carpet press line, and post-screening Q&A.",
+      "team": "iHorse",
+      "assigneeId": "mem-ih-pr",
+      "assigneeName": "Rohan Malhotra",
+      "dueDate": "2026-12-14",
+      "priority": "Critical",
+      "status": "In Execution",
+      "currentTier": 0,
+      "maxTiers": 3,
+      "approvalChain": [
+        {
+          "tier": 1,
+          "roleLabel": "Campaign / Unit Lead",
+          "org": "iHorse",
+          "approverId": "mem-ih-lead",
+          "approverName": "Arjun Deshmukh"
+        },
+        {
+          "tier": 2,
+          "roleLabel": "iHorse Creative Director",
+          "org": "iHorse",
+          "approverId": "mem-ih-exec",
+          "approverName": "Meera Nair"
+        },
+        {
+          "tier": 3,
+          "roleLabel": "Production Executive Sign-Off",
+          "org": "Production",
+          "approverId": "mem-prod-exec",
+          "approverName": "Elena Vance"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c-27",
+          "label": "KDM security keys delivered to premiere theater",
+          "required": true,
+          "completed": true
+        },
+        {
+          "id": "c-28",
+          "label": "Press credential check-in roster locked",
+          "required": true,
+          "completed": true
+        },
+        {
+          "id": "c-29",
+          "label": "Security & talent arrival run-of-show signed",
+          "required": true,
+          "completed": false
+        }
+      ],
+      "executionNotes": "KDM keys verified at Mumbai & London flagship screens; locking talent arrival schedule.",
+      "deliverableUrl": "",
+      "auditLog": [
+        {
+          "id": "aud-proj-monsoon-mt-11-init",
+          "timestamp": "2026-09-12T08:00:00.000Z",
+          "actorId": "mem-ih-lead",
+          "actorName": "Arjun Deshmukh",
+          "actorRole": "Campaign Lead",
+          "action": "Created",
+          "note": "Instantiated from Master Library (PRM-501)"
+        }
+      ],
+      "updatedAt": "2026-12-02T08:00:00.000Z"
+    },
+    "updatedAt": "2026-12-02T08:00:00.000Z"
+  },
+  {
+    "PK": "PROJECT#proj-velocity",
+    "SK": "TASK#proj-velocity-mt-01",
+    "entityType": "PROJECT_TASK",
+    "data": {
+      "id": "proj-velocity-mt-01",
+      "projectId": "proj-velocity",
+      "masterTaskId": "mt-01",
+      "code": "PRE-101",
+      "title": "Campaign Positioning & Key Messaging Bible",
+      "phase": "Pre-Release & Teaser",
+      "description": "Establish target audience segments, logline hierarchy, title treatment guidelines, and regional positioning notes.",
+      "team": "iHorse",
+      "assigneeId": "mem-ih-lead",
+      "assigneeName": "Arjun Deshmukh",
+      "dueDate": "2026-11-15",
+      "priority": "Critical",
+      "status": "In Execution",
+      "currentTier": 0,
+      "maxTiers": 3,
+      "approvalChain": [
+        {
+          "tier": 1,
+          "roleLabel": "Campaign / Unit Lead",
+          "org": "iHorse",
+          "approverId": "mem-ih-lead",
+          "approverName": "Arjun Deshmukh"
+        },
+        {
+          "tier": 2,
+          "roleLabel": "iHorse Creative Director",
+          "org": "iHorse",
+          "approverId": "mem-ih-exec",
+          "approverName": "Meera Nair"
+        },
+        {
+          "tier": 3,
+          "roleLabel": "Production Executive Sign-Off",
+          "org": "Production",
+          "approverId": "mem-prod-exec",
+          "approverName": "Elena Vance"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c-1",
+          "label": "Audience segmentation deck finalized",
+          "required": true,
+          "completed": true
+        },
+        {
+          "id": "c-2",
+          "label": "Legal billing block & credit order verified",
+          "required": true,
+          "completed": false
+        },
+        {
+          "id": "c-3",
+          "label": "Tagline localization options reviewed",
+          "required": false,
+          "completed": false
+        }
+      ],
+      "executionNotes": "Drafting IMAX positioning deck with Apex Garage archival team.",
+      "deliverableUrl": "",
+      "auditLog": [
+        {
+          "id": "aud-proj-velocity-mt-01-init",
+          "timestamp": "2026-11-20T11:30:00.000Z",
+          "actorId": "mem-ih-lead",
+          "actorName": "Arjun Deshmukh",
+          "actorRole": "Campaign Lead",
+          "action": "Created",
+          "note": "Instantiated from Master Library (PRE-101)"
+        }
+      ],
+      "updatedAt": "2026-11-30T16:10:00.000Z"
+    },
+    "updatedAt": "2026-11-30T16:10:00.000Z"
+  },
+  {
+    "PK": "PROJECT#proj-velocity",
+    "SK": "TASK#proj-velocity-mt-02",
+    "entityType": "PROJECT_TASK",
+    "data": {
+      "id": "proj-velocity-mt-02",
+      "projectId": "proj-velocity",
+      "masterTaskId": "mt-02",
+      "code": "PRE-102",
+      "title": "Unit Still Photography & BTS Package Delivery",
+      "phase": "Pre-Release & Teaser",
+      "description": "Production unit delivers color-graded hero stills, portrait gallery, and behind-the-scenes B-roll reels.",
+      "team": "Production",
+      "assigneeId": "mem-prod-line",
+      "assigneeName": "Vikram Sethi",
+      "dueDate": "2026-11-30",
+      "priority": "High",
+      "status": "Pending L1 Review",
+      "currentTier": 1,
+      "maxTiers": 2,
+      "approvalChain": [
+        {
+          "tier": 1,
+          "roleLabel": "Campaign / Unit Lead",
+          "org": "iHorse",
+          "approverId": "mem-ih-lead",
+          "approverName": "Arjun Deshmukh"
+        },
+        {
+          "tier": 2,
+          "roleLabel": "iHorse Creative Director",
+          "org": "iHorse",
+          "approverId": "mem-ih-exec",
+          "approverName": "Meera Nair"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c-4",
+          "label": "Minimum 40 RAW + graded hero stills uploaded",
+          "required": true,
+          "completed": true
+        },
+        {
+          "id": "c-5",
+          "label": "Talent image-kill approvals signed off",
+          "required": true,
+          "completed": true
+        },
+        {
+          "id": "c-6",
+          "label": "BTS assembly reel (15 min) with timecode log",
+          "required": true,
+          "completed": true
+        }
+      ],
+      "executionNotes": "35mm pit-lane archival negatives scanned to 4K stills.",
+      "deliverableUrl": "https://vault.horizonfilms.studio/velocity94/stills-4k",
+      "auditLog": [
+        {
+          "id": "aud-v94-2-1",
+          "timestamp": "2026-11-30T15:00:00.000Z",
+          "actorId": "mem-prod-line",
+          "actorName": "Vikram Sethi",
+          "actorRole": "Line Producer & EPK Unit",
+          "action": "Submitted",
+          "note": "Uploaded 45 archival stills + clearance log.",
+          "tier": 1
+        }
+      ],
+      "updatedAt": "2026-11-30T16:10:00.000Z"
+    },
+    "updatedAt": "2026-11-30T16:10:00.000Z"
+  },
+  {
+    "PK": "PROJECT#proj-velocity",
+    "SK": "TASK#proj-velocity-mt-03",
+    "entityType": "PROJECT_TASK",
+    "data": {
+      "id": "proj-velocity-mt-03",
+      "projectId": "proj-velocity",
+      "masterTaskId": "mt-03",
+      "code": "PRE-103",
+      "title": "First-Look Motion Poster & Announcement Teaser",
+      "phase": "Pre-Release & Teaser",
+      "description": "Create 15-second vertical and widescreen announcement asset for trade press and studio social launch.",
+      "team": "iHorse",
+      "assigneeId": "mem-ih-social",
+      "assigneeName": "Sana Kapoor",
+      "dueDate": "2026-12-10",
+      "priority": "High",
+      "status": "Not Started",
+      "currentTier": 0,
+      "maxTiers": 3,
+      "approvalChain": [
+        {
+          "tier": 1,
+          "roleLabel": "Campaign / Unit Lead",
+          "org": "iHorse",
+          "approverId": "mem-ih-lead",
+          "approverName": "Arjun Deshmukh"
+        },
+        {
+          "tier": 2,
+          "roleLabel": "iHorse Creative Director",
+          "org": "iHorse",
+          "approverId": "mem-ih-exec",
+          "approverName": "Meera Nair"
+        },
+        {
+          "tier": 3,
+          "roleLabel": "Production Executive Sign-Off",
+          "org": "Production",
+          "approverId": "mem-prod-exec",
+          "approverName": "Elena Vance"
+        }
+      ],
+      "checklist": [
+        {
+          "id": "c-7",
+          "label": "16:9 and 9:16 motion masters exported",
+          "required": true,
+          "completed": false
+        },
+        {
+          "id": "c-8",
+          "label": "Sound mix leveled to -14 LUFS social spec",
+          "required": true,
+          "completed": false
+        },
+        {
+          "id": "c-9",
+          "label": "Press release quote approved by Director",
+          "required": false,
+          "completed": false
+        }
+      ],
+      "executionNotes": "",
+      "deliverableUrl": "",
+      "auditLog": [
+        {
+          "id": "aud-proj-velocity-mt-03-init",
+          "timestamp": "2026-11-20T11:30:00.000Z",
+          "actorId": "mem-ih-lead",
+          "actorName": "Arjun Deshmukh",
+          "actorRole": "Campaign Lead",
+          "action": "Created",
+          "note": "Instantiated from Master Library (PRE-103)"
+        }
+      ],
+      "updatedAt": "2026-11-30T16:10:00.000Z"
+    },
+    "updatedAt": "2026-11-30T16:10:00.000Z"
+  },
+  {
+    "PK": "USER#mem-ih-admin",
+    "SK": "META",
+    "entityType": "TEAM_MEMBER",
+    "data": {
+      "id": "mem-ih-admin",
+      "name": "Devika Menon",
+      "title": "Head of Promotion Operations (Admin)",
+      "org": "iHorse",
+      "roleType": "Admin",
+      "email": "admin@ihorsepictures.com"
+    },
+    "updatedAt": "2026-12-04T07:01:08.671Z"
+  }
+]
