@@ -79,7 +79,11 @@ export const SEED_TEAM_MEMBERS: TeamMember[] = [
     org: 'iHorse',
     roleType: 'Admin',
     email: 'admin@ihorsepictures.com',
-    assignedMovieIds: ['proj-obsidian', 'proj-monsoon'],
+    assignedProductionHouses: [
+      'Horizon Films & iHorse Originals',
+      'Calcutta Frame Collective',
+      'Apex Garage Pictures',
+    ],
   },
   {
     id: 'mem-ih-exec',
@@ -89,7 +93,10 @@ export const SEED_TEAM_MEMBERS: TeamMember[] = [
     roleType: 'Creative Director',
     email: 'meera.nair@ihorsepictures.com',
     avatarUrl: '/src/assets/images/avatar_ihorse_director_1796231135898.jpg',
-    assignedMovieIds: ['proj-obsidian', 'proj-monsoon'],
+    assignedProductionHouses: [
+      'Horizon Films & iHorse Originals',
+      'Calcutta Frame Collective',
+    ],
   },
   {
     id: 'mem-ih-lead',
@@ -98,7 +105,10 @@ export const SEED_TEAM_MEMBERS: TeamMember[] = [
     org: 'iHorse',
     roleType: 'Team Lead',
     email: 'arjun.d@ihorsepictures.com',
-    assignedMovieIds: ['proj-obsidian', 'proj-monsoon'],
+    assignedProductionHouses: [
+      'Horizon Films & iHorse Originals',
+      'Calcutta Frame Collective',
+    ],
   },
   {
     id: 'mem-ih-social',
@@ -107,7 +117,10 @@ export const SEED_TEAM_MEMBERS: TeamMember[] = [
     org: 'iHorse',
     roleType: 'Executor',
     email: 'sana.kapoor@ihorsepictures.com',
-    assignedMovieIds: ['proj-obsidian', 'proj-monsoon'],
+    assignedProductionHouses: [
+      'Horizon Films & iHorse Originals',
+      'Apex Garage Pictures',
+    ],
   },
   {
     id: 'mem-ih-pr',
@@ -116,7 +129,10 @@ export const SEED_TEAM_MEMBERS: TeamMember[] = [
     org: 'iHorse',
     roleType: 'Executor',
     email: 'rohan.m@ihorsepictures.com',
-    assignedMovieIds: ['proj-obsidian', 'proj-monsoon'],
+    assignedProductionHouses: [
+      'Horizon Films & iHorse Originals',
+      'Calcutta Frame Collective',
+    ],
   },
   {
     id: 'mem-prod-exec',
@@ -126,7 +142,10 @@ export const SEED_TEAM_MEMBERS: TeamMember[] = [
     roleType: 'Executive Approver',
     email: 'elena.vance@horizonfilms.studio',
     avatarUrl: '/src/assets/images/avatar_studio_producer_1796231135521.jpg',
-    assignedMovieIds: ['proj-obsidian', 'proj-monsoon'],
+    assignedProductionHouses: [
+      'Horizon Films & iHorse Originals',
+      'Calcutta Frame Collective',
+    ],
   },
   {
     id: 'mem-prod-line',
@@ -135,7 +154,10 @@ export const SEED_TEAM_MEMBERS: TeamMember[] = [
     org: 'Production',
     roleType: 'Team Lead',
     email: 'vikram.sethi@horizonfilms.studio',
-    assignedMovieIds: ['proj-obsidian', 'proj-monsoon'],
+    assignedProductionHouses: [
+      'Horizon Films & iHorse Originals',
+      'Apex Garage Pictures',
+    ],
   },
   {
     id: 'mem-prod-talent',
@@ -144,7 +166,10 @@ export const SEED_TEAM_MEMBERS: TeamMember[] = [
     org: 'Production',
     roleType: 'Executor',
     email: 'clara.lin@horizonfilms.studio',
-    assignedMovieIds: ['proj-obsidian', 'proj-monsoon'],
+    assignedProductionHouses: [
+      'Horizon Films & iHorse Originals',
+      'Calcutta Frame Collective',
+    ],
   },
 ];
 

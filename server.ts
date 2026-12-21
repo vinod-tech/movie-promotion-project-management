@@ -14,14 +14,18 @@ import {
   CAMPAIGN_PHASES,
   CampaignPhase,
   canAccessSection,
+  canUserAccessProject,
   ChecklistSubItem,
   DynamoInspectRecord,
+  getMemberProductionHouses,
   isValidHttpUrl,
   isValidPosterRef,
   MasterTask,
+  memberHasProductionHouse,
   MemberRoleType,
   MovieProject,
   NavSection,
+  normalizeProductionHouse,
   OrganizationTeam,
   ProjectStatus,
   ProjectTask,
@@ -369,94 +373,71 @@ function canApproveTier(
   return false;
 }
 
-function getMemberAssignedMovieIds(
+function sanitizeProductionHouses(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const item of raw.slice(0, 100)) {
+    const trimmed = sanitizeString(item, 160);
+    const norm = normalizeProductionHouse(trimmed);
+    if (trimmed && !seen.has(norm)) {
+      seen.add(norm);
+      out.push(trimmed);
+    }
+  }
+  return out;
+}
+
+function collectAllProductionHouses(
+  projects: MovieProject[],
+  members: TeamMember[],
+): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  const add = (name: string | undefined) => {
+    const trimmed = (name || '').trim();
+    const norm = normalizeProductionHouse(trimmed);
+    if (trimmed && !seen.has(norm)) {
+      seen.add(norm);
+      out.push(trimmed);
+    }
+  };
+  for (const p of projects) {
+    add(p.productionHouse);
+  }
+  for (const m of members) {
+    for (const house of getMemberProductionHouses(m, projects)) {
+      add(house);
+    }
+  }
+  return out.sort((a, b) => a.localeCompare(b));
+}
+
+function deriveAssignedMovieIdsForMember(
   member: TeamMember,
   allProjects: MovieProject[],
 ): string[] {
-  if (Array.isArray(member.assignedMovieIds)) {
-    const validSet = new Set(allProjects.map((p) => p.id));
-    return member.assignedMovieIds.filter((id) => validSet.has(id));
+  if (member.roleType === 'Admin') {
+    return allProjects.map((p) => p.id);
   }
   return allProjects
-    .filter((p) => p.teamMemberIds.includes(member.id))
+    .filter((p) => memberHasProductionHouse(member, p.productionHouse, allProjects))
     .map((p) => p.id);
 }
 
-function isUserAssignedToProject(
+async function userCanAccessProject(
   user: TeamMember,
   project: MovieProject,
-): boolean {
+  preloadedProjects?: MovieProject[],
+): Promise<boolean> {
   if (user.roleType === 'Admin') return true;
-  if (Array.isArray(user.assignedMovieIds)) {
-    return user.assignedMovieIds.includes(project.id);
+  if (Array.isArray(user.assignedProductionHouses)) {
+    return canUserAccessProject(user, project, [project]);
   }
-  return project.teamMemberIds.includes(user.id);
-}
-
-async function syncUserAssignmentsAcrossProjects(
-  userId: string,
-  assignedMovieIds: string[],
-  now: string,
-): Promise<void> {
-  const projectRecs = await db.scanByEntityType<MovieProject>('PROJECT');
-  const assignedSet = new Set(assignedMovieIds);
-  for (const rec of projectRecs) {
-    const proj = rec.data;
-    const currentlyHas = proj.teamMemberIds.includes(userId);
-    const shouldHave = assignedSet.has(proj.id);
-    if (currentlyHas === shouldHave) continue;
-
-    const nextIds = shouldHave
-      ? Array.from(new Set([...proj.teamMemberIds, userId]))
-      : proj.teamMemberIds.filter((id) => id !== userId);
-
-    const updatedProj: MovieProject = {
-      ...proj,
-      teamMemberIds: nextIds,
-      updatedAt: now,
-    };
-    await db.put({
-      PK: rec.PK,
-      SK: rec.SK,
-      entityType: 'PROJECT',
-      data: updatedProj,
-      updatedAt: now,
-    });
-  }
-}
-
-async function syncProjectAssignmentsAcrossUsers(
-  projectId: string,
-  teamMemberIds: string[],
-  allProjects: MovieProject[],
-  now: string,
-): Promise<void> {
-  const memberRecs = await db.scanByEntityType<TeamMember>('TEAM_MEMBER');
-  const memberSet = new Set(teamMemberIds);
-  for (const rec of memberRecs) {
-    const mem = rec.data;
-    const currentAssigned = getMemberAssignedMovieIds(mem, allProjects);
-    const hasProj = currentAssigned.includes(projectId);
-    const shouldHave = memberSet.has(mem.id);
-    if (hasProj === shouldHave && Array.isArray(mem.assignedMovieIds)) {
-      continue;
-    }
-
-    const nextAssigned = shouldHave
-      ? Array.from(new Set([...currentAssigned, projectId]))
-      : currentAssigned.filter((id) => id !== projectId);
-
-    await db.put({
-      PK: rec.PK,
-      SK: rec.SK,
-      entityType: 'TEAM_MEMBER',
-      data: {
-        ...mem,
-        assignedMovieIds: nextAssigned,
-      },
-      updatedAt: now,
-    });
-  }
+  const allProjects =
+    preloadedProjects ||
+    (await db.scanByEntityType<MovieProject>('PROJECT')).map((r) => r.data);
+  return canUserAccessProject(user, project, allProjects);
 }
 
 async function startServer() {
@@ -787,12 +768,19 @@ async function startServer() {
         const allProjects = projectRecs
           .map((r) => r.data)
           .sort((a, b) => a.releaseDate.localeCompare(b.releaseDate));
+        const allMembers = memberRecs.map((r) => r.data);
+        const productionHouses = collectAllProductionHouses(
+          allProjects,
+          allMembers,
+        );
 
         const actor = req.authUser!;
         const isAdmin = actor.roleType === 'Admin';
         const visibleProjects = isAdmin
           ? allProjects
-          : allProjects.filter((proj) => isUserAssignedToProject(actor, proj));
+          : allProjects.filter((proj) =>
+              canUserAccessProject(actor, proj, allProjects),
+            );
         const visibleProjectIds = new Set(visibleProjects.map((p) => p.id));
 
         const allTasks = taskRecs
@@ -805,11 +793,21 @@ async function startServer() {
         const credUserIds = new Set(credRecs.map((c) => c.data.userId));
         const envAdminPass = Boolean(process.env.ADMIN_PASSCODE?.trim());
 
-        const teamMembers = memberRecs.map((r) => {
-          const m = r.data;
-          const assignedMovieIds = getMemberAssignedMovieIds(m, allProjects);
-          return {
+        const teamMembers = allMembers.map((m) => {
+          const assignedProductionHouses = getMemberProductionHouses(
+            m,
+            allProjects,
+          );
+          const enriched: TeamMember = {
             ...m,
+            assignedProductionHouses,
+          };
+          const assignedMovieIds = deriveAssignedMovieIdsForMember(
+            enriched,
+            allProjects,
+          );
+          return {
+            ...enriched,
             assignedMovieIds,
             ...(isAdmin
               ? {
@@ -821,9 +819,14 @@ async function startServer() {
           };
         });
 
+        const actorHouses = getMemberProductionHouses(actor, allProjects);
         const currentUserWithAssignments: TeamMember = {
           ...actor,
-          assignedMovieIds: getMemberAssignedMovieIds(actor, allProjects),
+          assignedProductionHouses: actorHouses,
+          assignedMovieIds: deriveAssignedMovieIdsForMember(
+            {...actor, assignedProductionHouses: actorHouses},
+            allProjects,
+          ),
         };
 
         const [hydratedProjects, hydratedTasks] = await Promise.all([
@@ -844,6 +847,7 @@ async function startServer() {
           masterTasks: masterRecs
             .map((r) => r.data)
             .sort((a, b) => a.defaultOffsetDays - b.defaultOffsetDays),
+          productionHouses,
           projects: hydratedProjects,
           projectTasks: hydratedTasks,
         });
@@ -904,18 +908,10 @@ async function startServer() {
           return;
         }
 
-        const validProjectIds = new Set(projectRecs.map((p) => p.data.id));
-        const assignedMovieIds: string[] = Array.isArray(
-          req.body?.assignedMovieIds,
-        )
-          ? Array.from(
-              new Set(
-                req.body.assignedMovieIds
-                  .map((id: unknown) => sanitizeString(id, 64))
-                  .filter((id: string) => validProjectIds.has(id)),
-              ),
-            )
-          : [];
+        const allProjects = projectRecs.map((p) => p.data);
+        const assignedProductionHouses = sanitizeProductionHouses(
+          req.body?.assignedProductionHouses,
+        );
 
         const now = new Date().toISOString();
         const member: TeamMember = {
@@ -925,7 +921,7 @@ async function startServer() {
           org,
           roleType,
           email,
-          assignedMovieIds,
+          assignedProductionHouses,
         };
 
         await db.put({
@@ -935,10 +931,6 @@ async function startServer() {
           data: member,
           updatedAt: now,
         });
-
-        if (assignedMovieIds.length > 0) {
-          await syncUserAssignmentsAcrossProjects(member.id, assignedMovieIds, now);
-        }
 
         let hasPassword = false;
         if (password) {
@@ -959,7 +951,11 @@ async function startServer() {
           hasPassword = true;
         }
 
-        res.status(201).json({...member, hasPassword});
+        res.status(201).json({
+          ...member,
+          assignedMovieIds: deriveAssignedMovieIdsForMember(member, allProjects),
+          hasPassword,
+        });
       } catch (err) {
         next(err);
       }
@@ -1036,28 +1032,22 @@ async function startServer() {
         }
 
         const allProjects = projectRecs.map((p) => p.data);
-        const validProjectIds = new Set(allProjects.map((p) => p.id));
-        const assignedMovieIds: string[] = Array.isArray(
-          req.body?.assignedMovieIds,
+        const assignedProductionHouses: string[] = Array.isArray(
+          req.body?.assignedProductionHouses,
         )
-          ? Array.from(
-              new Set(
-                req.body.assignedMovieIds
-                  .map((mid: unknown) => sanitizeString(mid, 64))
-                  .filter((mid: string) => validProjectIds.has(mid)),
-              ),
-            )
-          : getMemberAssignedMovieIds(prev, allProjects);
+          ? sanitizeProductionHouses(req.body.assignedProductionHouses)
+          : getMemberProductionHouses(prev, allProjects);
 
         const now = new Date().toISOString();
+        const {assignedMovieIds: _legacyMovieIds, ...prevRest} = prev;
         const updated: TeamMember = {
-          ...prev,
+          ...prevRest,
           name: sanitizeString(req.body?.name, 120) || prev.name,
           title: sanitizeString(req.body?.title, 120) || prev.title,
           email,
           org,
           roleType,
-          assignedMovieIds,
+          assignedProductionHouses,
         };
 
         await db.put({
@@ -1067,8 +1057,6 @@ async function startServer() {
           data: updated,
           updatedAt: now,
         });
-
-        await syncUserAssignmentsAcrossProjects(id, assignedMovieIds, now);
 
         if (password) {
           const {salt, passwordHash} = hashPassword(password);
@@ -1091,7 +1079,11 @@ async function startServer() {
           `AUTH#${id}`,
           'CREDENTIAL',
         );
-        res.json({...updated, hasPassword: Boolean(cred)});
+        res.json({
+          ...updated,
+          assignedMovieIds: deriveAssignedMovieIdsForMember(updated, allProjects),
+          hasPassword: Boolean(cred),
+        });
       } catch (err) {
         next(err);
       }
@@ -1114,7 +1106,6 @@ async function startServer() {
         await Promise.all([
           db.delete(`USER#${id}`, 'META'),
           db.delete(`AUTH#${id}`, 'CREDENTIAL'),
-          syncUserAssignmentsAcrossProjects(id, [], new Date().toISOString()),
         ]);
         res.json({deleted: true, id});
       } catch (err) {
@@ -1695,18 +1686,23 @@ async function startServer() {
           return;
         }
 
-        const validProjectIds = new Set(projectRecs.map((p) => p.data.id));
-        const assignedMovieIds: string[] = Array.isArray(
-          req.body?.assignedMovieIds,
-        )
-          ? Array.from(
-              new Set(
-                req.body.assignedMovieIds
-                  .map((id: unknown) => sanitizeString(id, 64))
-                  .filter((id: string) => validProjectIds.has(id)),
-              ),
-            )
-          : [];
+        const actor = req.authUser!;
+        const allProjects = projectRecs.map((p) => p.data);
+        let assignedProductionHouses = sanitizeProductionHouses(
+          req.body?.assignedProductionHouses,
+        );
+
+        // Non-admin managers can only grant access to Production Houses they belong to
+        if (actor.roleType !== 'Admin') {
+          const actorHousesNorm = new Set(
+            getMemberProductionHouses(actor, allProjects).map((h) =>
+              normalizeProductionHouse(h),
+            ),
+          );
+          assignedProductionHouses = assignedProductionHouses.filter((h) =>
+            actorHousesNorm.has(normalizeProductionHouse(h)),
+          );
+        }
 
         const now = new Date().toISOString();
         const member: TeamMember = {
@@ -1716,7 +1712,7 @@ async function startServer() {
           org,
           roleType,
           email,
-          assignedMovieIds,
+          assignedProductionHouses,
         };
         await db.put({
           PK: `USER#${member.id}`,
@@ -1725,10 +1721,6 @@ async function startServer() {
           data: member,
           updatedAt: now,
         });
-
-        if (assignedMovieIds.length > 0) {
-          await syncUserAssignmentsAcrossProjects(member.id, assignedMovieIds, now);
-        }
 
         let hasPassword = false;
         if (password) {
@@ -1749,7 +1741,101 @@ async function startServer() {
           hasPassword = true;
         }
 
-        res.status(201).json({...member, hasPassword});
+        res.status(201).json({
+          ...member,
+          assignedMovieIds: deriveAssignedMovieIdsForMember(member, allProjects),
+          hasPassword,
+        });
+      } catch (err) {
+        next(err);
+      }
+    },
+  );
+
+  // Assign or remove a user for a project's Production House
+  app.post(
+    '/api/projects/:projectId/production-house-members',
+    requireAuth,
+    requireSectionPermission('configuration'),
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+      try {
+        const actor = req.authUser!;
+        const projectId = sanitizeString(req.params.projectId, 64);
+        const memberId = sanitizeString(req.body?.memberId, 64);
+        const assigned = Boolean(req.body?.assigned);
+
+        if (!projectId || !memberId) {
+          res.status(400).json({error: 'Project ID and member ID are required.'});
+          return;
+        }
+
+        const [projRec, memberRec, projectRecs] = await Promise.all([
+          db.get<MovieProject>(`PROJECT#${projectId}`, 'META'),
+          db.get<TeamMember>(`USER#${memberId}`, 'META'),
+          db.scanByEntityType<MovieProject>('PROJECT'),
+        ]);
+        if (!projRec) {
+          res.status(404).json({error: 'Movie project not found.'});
+          return;
+        }
+        if (!memberRec) {
+          res.status(404).json({error: 'Team member not found.'});
+          return;
+        }
+
+        const allProjects = projectRecs.map((p) => p.data);
+        if (!(await userCanAccessProject(actor, projRec.data, allProjects))) {
+          res.status(403).json({
+            error: 'You do not have access to this Production House.',
+          });
+          return;
+        }
+
+        const targetHouse = projRec.data.productionHouse.trim();
+        const targetNorm = normalizeProductionHouse(targetHouse);
+        if (!targetNorm) {
+          res
+            .status(400)
+            .json({error: 'Project does not have a valid Production House.'});
+          return;
+        }
+
+        const prevMember = memberRec.data;
+        const currentHouses = getMemberProductionHouses(prevMember, allProjects);
+        const nextHouses = assigned
+          ? currentHouses.some((h) => normalizeProductionHouse(h) === targetNorm)
+            ? currentHouses
+            : [...currentHouses, targetHouse]
+          : currentHouses.filter(
+              (h) => normalizeProductionHouse(h) !== targetNorm,
+            );
+
+        const now = new Date().toISOString();
+        const {assignedMovieIds: _legacyMovieIds, ...prevClean} = prevMember;
+        const updatedMember: TeamMember = {
+          ...prevClean,
+          assignedProductionHouses: nextHouses,
+        };
+
+        await db.put({
+          PK: `USER#${memberId}`,
+          SK: 'META',
+          entityType: 'TEAM_MEMBER',
+          data: updatedMember,
+          updatedAt: now,
+        });
+
+        res.json({
+          member: {
+            ...updatedMember,
+            assignedMovieIds: deriveAssignedMovieIdsForMember(
+              updatedMember,
+              allProjects,
+            ),
+          },
+          productionHouse: targetHouse,
+          assigned,
+        });
       } catch (err) {
         next(err);
       }
@@ -1999,8 +2085,11 @@ async function startServer() {
             )
           : [];
 
-        const memberRecs = await db.scanByEntityType<TeamMember>('TEAM_MEMBER');
-        const members = memberRecs.map((m) => m.data);
+        const [projectRecs, masterRecs] = await Promise.all([
+          db.scanByEntityType<MovieProject>('PROJECT'),
+          db.scanByEntityType<MasterTask>('MASTER_TASK'),
+        ]);
+        const existingProjects = projectRecs.map((p) => p.data);
 
         const rawHierarchy: ApprovalStepConfig[] = Array.isArray(
           req.body?.approvalHierarchy,
@@ -2035,22 +2124,6 @@ async function startServer() {
                 },
               ];
 
-        const requestedMemberIds: string[] = Array.isArray(
-          req.body?.teamMemberIds,
-        )
-          ? Array.from(
-              new Set(
-                req.body.teamMemberIds
-                  .map((id: unknown) => sanitizeString(id, 64))
-                  .filter(Boolean),
-              ),
-            )
-          : [];
-        const teamMemberIds =
-          actor.roleType === 'Admin'
-            ? requestedMemberIds
-            : Array.from(new Set([...requestedMemberIds, actor.id]));
-
         const now = new Date().toISOString();
         const project: MovieProject = {
           id: `proj-${crypto.randomUUID().slice(0, 8)}`,
@@ -2071,7 +2144,7 @@ async function startServer() {
           ...(rawPosterS3Key ? {posterS3Key: rawPosterS3Key} : {}),
           synopsis,
           approvalHierarchy,
-          teamMemberIds,
+          teamMemberIds: [],
           createdAt: now,
           updatedAt: now,
         };
@@ -2084,29 +2157,31 @@ async function startServer() {
           updatedAt: now,
         });
 
-        const allProjectsNow = await db.scanByEntityType<MovieProject>('PROJECT');
-        await syncProjectAssignmentsAcrossUsers(
-          project.id,
-          teamMemberIds,
-          allProjectsNow.map((p) => p.data),
-          now,
-        );
+        // Ensure a non-Admin creator retains access if they onboarded a new Production House
+        if (
+          actor.roleType !== 'Admin' &&
+          !memberHasProductionHouse(actor, productionHouse, existingProjects)
+        ) {
+          const prevHouses = getMemberProductionHouses(actor, existingProjects);
+          const {assignedMovieIds: _legacyIds, ...actorClean} = actor;
+          await db.put({
+            PK: `USER#${actor.id}`,
+            SK: 'META',
+            entityType: 'TEAM_MEMBER',
+            data: {
+              ...actorClean,
+              assignedProductionHouses: [...prevHouses, productionHouse],
+            },
+            updatedAt: now,
+          });
+        }
 
-        const masterRecs = await db.scanByEntityType<MasterTask>('MASTER_TASK');
         const masterMap = new Map(masterRecs.map((r) => [r.data.id, r.data]));
-
-        const assignedProjectMembers = members.filter((m) =>
-          teamMemberIds.includes(m.id),
-        );
 
         const createdTasks: ProjectTask[] = [];
         for (const mtId of selectedMasterIds) {
           const mt = masterMap.get(mtId);
           if (!mt) continue;
-          const assignee =
-            assignedProjectMembers.find(
-              (m) => m.org === mt.defaultTeam && m.roleType === 'Executor',
-            ) || assignedProjectMembers.find((m) => m.org === mt.defaultTeam);
           const pt: ProjectTask = {
             id: `${project.id}-${mt.id}-${crypto.randomUUID().slice(0, 4)}`,
             projectId: project.id,
@@ -2116,8 +2191,8 @@ async function startServer() {
             phase: mt.phase,
             description: mt.description,
             team: mt.defaultTeam,
-            assigneeId: assignee?.id || '',
-            assigneeName: assignee?.name || 'Unassigned',
+            assigneeId: '',
+            assigneeName: 'Unassigned',
             dueDate: addDaysToIsoDate(project.releaseDate, mt.defaultOffsetDays),
             priority: mt.priority,
             status: 'Not Started',
@@ -2172,10 +2247,10 @@ async function startServer() {
           res.status(404).json({error: 'Movie project not found.'});
           return;
         }
-        if (!isUserAssignedToProject(actor, existing.data)) {
-          res
-            .status(403)
-            .json({error: 'You are not assigned to this movie project.'});
+        if (!(await userCanAccessProject(actor, existing.data))) {
+          res.status(403).json({
+            error: 'You are not assigned to this movie Production House.',
+          });
           return;
         }
 
@@ -2208,17 +2283,8 @@ async function startServer() {
           return;
         }
 
-        const nextTeamMemberIds: string[] = Array.isArray(
-          req.body?.teamMemberIds,
-        )
-          ? Array.from(
-              new Set(
-                req.body.teamMemberIds
-                  .map((mId: unknown) => sanitizeString(mId, 64))
-                  .filter(Boolean),
-              ),
-            )
-          : prev.teamMemberIds;
+        const nextProductionHouse =
+          sanitizeString(req.body?.productionHouse, 160) || prev.productionHouse;
 
         const now = new Date().toISOString();
         const updated: MovieProject = {
@@ -2226,9 +2292,7 @@ async function startServer() {
           code: sanitizeString(req.body?.code, 32) || prev.code,
           title: sanitizeString(req.body?.title, 160) || prev.title,
           director: sanitizeString(req.body?.director, 120) || prev.director,
-          productionHouse:
-            sanitizeString(req.body?.productionHouse, 160) ||
-            prev.productionHouse,
+          productionHouse: nextProductionHouse,
           genre: sanitizeString(req.body?.genre, 80) || prev.genre,
           releaseDate:
             sanitizeString(req.body?.releaseDate, 20) || prev.releaseDate,
@@ -2244,7 +2308,6 @@ async function startServer() {
           approvalHierarchy: Array.isArray(req.body?.approvalHierarchy)
             ? req.body.approvalHierarchy
             : prev.approvalHierarchy,
-          teamMemberIds: nextTeamMemberIds,
           updatedAt: now,
         };
 
@@ -2256,15 +2319,29 @@ async function startServer() {
           updatedAt: now,
         });
 
-        if (Array.isArray(req.body?.teamMemberIds)) {
-          const allProjectRecs =
-            await db.scanByEntityType<MovieProject>('PROJECT');
-          await syncProjectAssignmentsAcrossUsers(
-            id,
-            nextTeamMemberIds,
-            allProjectRecs.map((p) => p.data),
-            now,
-          );
+        // If a non-Admin renamed the movie's Production House, preserve their access
+        if (
+          actor.roleType !== 'Admin' &&
+          normalizeProductionHouse(nextProductionHouse) !==
+            normalizeProductionHouse(prev.productionHouse)
+        ) {
+          const allProjects = (
+            await db.scanByEntityType<MovieProject>('PROJECT')
+          ).map((p) => p.data);
+          if (!memberHasProductionHouse(actor, nextProductionHouse, allProjects)) {
+            const prevHouses = getMemberProductionHouses(actor, allProjects);
+            const {assignedMovieIds: _legacyIds, ...actorClean} = actor;
+            await db.put({
+              PK: `USER#${actor.id}`,
+              SK: 'META',
+              entityType: 'TEAM_MEMBER',
+              data: {
+                ...actorClean,
+                assignedProductionHouses: [...prevHouses, nextProductionHouse],
+              },
+              updatedAt: now,
+            });
+          }
         }
 
         res.json(await hydrateProject(updated));
@@ -2287,14 +2364,13 @@ async function startServer() {
           res.status(404).json({error: 'Movie project not found.'});
           return;
         }
-        if (!isUserAssignedToProject(actor, existing.data)) {
-          res
-            .status(403)
-            .json({error: 'You are not assigned to this movie project.'});
+        if (!(await userCanAccessProject(actor, existing.data))) {
+          res.status(403).json({
+            error: 'You are not assigned to this movie Production House.',
+          });
           return;
         }
 
-        const now = new Date().toISOString();
         const taskRecs = await db.queryByPK<ProjectTask>(
           `PROJECT#${id}`,
           'TASK#',
@@ -2313,16 +2389,6 @@ async function startServer() {
           ...taskRecs.map((rec) => db.delete(rec.PK, rec.SK)),
           ...s3KeysToDelete.map((k) => s3Storage.deleteObject(k)),
         ]);
-
-        const allProjectsAfter = (
-          await db.scanByEntityType<MovieProject>('PROJECT')
-        ).map((p) => p.data);
-        await syncProjectAssignmentsAcrossUsers(
-          id,
-          [],
-          allProjectsAfter,
-          now,
-        );
 
         res.json({deleted: true, id});
       } catch (err) {
@@ -2348,7 +2414,7 @@ async function startServer() {
           res.status(404).json({error: 'Movie project not found.'});
           return;
         }
-        if (!isUserAssignedToProject(actor, projRec.data)) {
+        if (!(await userCanAccessProject(actor, projRec.data))) {
           res
             .status(403)
             .json({error: 'You are not assigned to this movie project.'});
@@ -2463,7 +2529,7 @@ async function startServer() {
           res.status(404).json({error: 'Project task not found.'});
           return;
         }
-        if (!isUserAssignedToProject(actor, projRec.data)) {
+        if (!(await userCanAccessProject(actor, projRec.data))) {
           res
             .status(403)
             .json({error: 'You are not assigned to this movie project.'});
@@ -2592,7 +2658,7 @@ async function startServer() {
           `PROJECT#${projectId}`,
           'META',
         );
-        if (projRec && !isUserAssignedToProject(actor, projRec.data)) {
+        if (projRec && !(await userCanAccessProject(actor, projRec.data))) {
           res
             .status(403)
             .json({error: 'You are not assigned to this movie project.'});
@@ -2627,7 +2693,7 @@ async function startServer() {
           res.status(404).json({error: 'Project task not found.'});
           return;
         }
-        if (!isUserAssignedToProject(actor, projRec.data)) {
+        if (!(await userCanAccessProject(actor, projRec.data))) {
           res
             .status(403)
             .json({error: 'You are not assigned to this movie project.'});
@@ -2865,7 +2931,7 @@ async function startServer() {
           res.status(404).json({error: 'Project task not found.'});
           return;
         }
-        if (!isUserAssignedToProject(actor, projRec.data)) {
+        if (!(await userCanAccessProject(actor, projRec.data))) {
           res
             .status(403)
             .json({error: 'You are not assigned to this movie project.'});
@@ -3000,7 +3066,7 @@ async function startServer() {
           res.status(404).json({error: 'Project task not found.'});
           return;
         }
-        if (!isUserAssignedToProject(actor, projRec.data)) {
+        if (!(await userCanAccessProject(actor, projRec.data))) {
           res
             .status(403)
             .json({error: 'You are not assigned to this movie project.'});
@@ -3069,7 +3135,7 @@ async function startServer() {
           res.status(404).json({error: 'Project not found.'});
           return;
         }
-        if (!isUserAssignedToProject(actor, projRec.data)) {
+        if (!(await userCanAccessProject(actor, projRec.data))) {
           res
             .status(403)
             .json({error: 'You are not assigned to this movie project.'});

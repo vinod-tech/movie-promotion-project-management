@@ -19,10 +19,12 @@ import {
   DEFAULT_TEAMS,
   DynamoInspectPayload,
   getAllowedSectionsForRole,
+  getMemberProductionHouses,
   MemberRoleType,
   MovieProject,
   NAV_SECTION_LABELS,
   NavSection,
+  normalizeProductionHouse,
   OrganizationTeam,
   TeamConfig,
   TeamMember,
@@ -33,6 +35,7 @@ interface AdminConsoleViewProps {
   currentUser: TeamMember;
   teamMembers: TeamMember[];
   projects: MovieProject[];
+  productionHouses: string[];
   teams: TeamConfig[];
   accessRoles: AccessRoleConfig[];
   onRefresh: () => Promise<void>;
@@ -49,6 +52,7 @@ export function AdminConsoleView({
   currentUser,
   teamMembers,
   projects,
+  productionHouses,
   teams,
   accessRoles,
   onRefresh,
@@ -78,7 +82,8 @@ export function AdminConsoleView({
   const [org, setOrg] = useState<OrganizationTeam>(teamNames[0] || 'iHorse');
   const [roleType, setRoleType] = useState<MemberRoleType>('Executor');
   const [password, setPassword] = useState('');
-  const [assignedMovieIds, setAssignedMovieIds] = useState<string[]>([]);
+  const [assignedHouses, setAssignedHouses] = useState<string[]>([]);
+  const [customHouseInput, setCustomHouseInput] = useState('');
   const [creating, setCreating] = useState(false);
 
   // Inline Edit User state
@@ -88,7 +93,8 @@ export function AdminConsoleView({
   const [editUserEmail, setEditUserEmail] = useState('');
   const [editUserOrg, setEditUserOrg] = useState<OrganizationTeam>('iHorse');
   const [editUserRole, setEditUserRole] = useState<MemberRoleType>('Executor');
-  const [editUserMovieIds, setEditUserMovieIds] = useState<string[]>([]);
+  const [editUserHouses, setEditUserHouses] = useState<string[]>([]);
+  const [editCustomHouseInput, setEditCustomHouseInput] = useState('');
   const [editUserPassword, setEditUserPassword] = useState('');
   const [savingUserEdit, setSavingUserEdit] = useState(false);
 
@@ -126,10 +132,37 @@ export function AdminConsoleView({
   const [entityFilter, setEntityFilter] = useState<string>('ALL');
   const [testResult, setTestResult] = useState<string>('');
 
-  const projectMap = useMemo(
-    () => new Map(projects.map((p) => [p.id, p])),
-    [projects],
-  );
+  const houseStats = useMemo(() => {
+    const movieCounts = new Map<string, number>();
+    const canonicalNames = new Map<string, string>();
+    const register = (raw: string | undefined) => {
+      const trimmed = (raw || '').trim();
+      const norm = normalizeProductionHouse(trimmed);
+      if (trimmed && !canonicalNames.has(norm)) {
+        canonicalNames.set(norm, trimmed);
+      }
+    };
+    for (const h of productionHouses) register(h);
+    for (const p of projects) {
+      register(p.productionHouse);
+      const norm = normalizeProductionHouse(p.productionHouse);
+      if (norm) {
+        movieCounts.set(norm, (movieCounts.get(norm) || 0) + 1);
+      }
+    }
+    for (const m of teamMembers) {
+      for (const h of getMemberProductionHouses(m, projects)) {
+        register(h);
+      }
+    }
+    for (const h of assignedHouses) register(h);
+    for (const h of editUserHouses) register(h);
+
+    const list = Array.from(canonicalNames.values()).sort((a, b) =>
+      a.localeCompare(b),
+    );
+    return {list, movieCounts};
+  }, [productionHouses, projects, teamMembers, assignedHouses, editUserHouses]);
 
   useEffect(() => {
     if (!teamNames.includes(org) && teamNames[0]) {
@@ -162,16 +195,36 @@ export function AdminConsoleView({
     }
   }, [activeTab, loadDynamoInspect]);
 
-  function toggleMovieSelection(
+  function toggleHouseSelection(
     list: string[],
     setList: (next: string[]) => void,
-    movieId: string,
+    house: string,
   ) {
+    const norm = normalizeProductionHouse(house);
+    const exists = list.some((h) => normalizeProductionHouse(h) === norm);
     setList(
-      list.includes(movieId)
-        ? list.filter((id) => id !== movieId)
-        : [...list, movieId],
+      exists
+        ? list.filter((h) => normalizeProductionHouse(h) !== norm)
+        : [...list, house],
     );
+  }
+
+  function addCustomHouseToSelection(
+    rawInput: string,
+    clearInput: () => void,
+    list: string[],
+    setList: (next: string[]) => void,
+  ) {
+    const trimmed = rawInput.trim();
+    if (!trimmed) return;
+    const norm = normalizeProductionHouse(trimmed);
+    if (!list.some((h) => normalizeProductionHouse(h) === norm)) {
+      const canonical =
+        houseStats.list.find((h) => normalizeProductionHouse(h) === norm) ||
+        trimmed;
+      setList([...list, canonical]);
+    }
+    clearInput();
   }
 
   function startEditUser(mem: TeamMember) {
@@ -188,7 +241,8 @@ export function AdminConsoleView({
     setEditUserEmail(mem.email);
     setEditUserOrg(mem.org);
     setEditUserRole(mem.roleType);
-    setEditUserMovieIds(mem.assignedMovieIds || []);
+    setEditUserHouses(getMemberProductionHouses(mem, projects));
+    setEditCustomHouseInput('');
     setEditUserPassword('');
   }
 
@@ -207,12 +261,13 @@ export function AdminConsoleView({
         email: editUserEmail.trim(),
         org: editUserOrg,
         roleType: editUserRole,
-        assignedMovieIds: editUserMovieIds,
+        assignedProductionHouses: editUserHouses,
         ...(editUserPassword ? {password: editUserPassword} : {}),
       });
       setEditingUserId(null);
       setEditUserPassword('');
-      setFeedback('User account and assigned movies saved to DynamoDB.');
+      setEditCustomHouseInput('');
+      setFeedback('User account and Production House access saved to DynamoDB.');
       await onRefresh();
     } catch (err) {
       setError((err as Error).message);
@@ -237,14 +292,15 @@ export function AdminConsoleView({
         email: email.trim(),
         org,
         roleType,
-        assignedMovieIds,
+        assignedProductionHouses: assignedHouses,
         ...(password ? {password} : {}),
       });
       setName('');
       setTitle('');
       setEmail('');
       setPassword('');
-      setAssignedMovieIds([]);
+      setAssignedHouses([]);
+      setCustomHouseInput('');
       setFeedback('Team member created and written to DynamoDB.');
       await onRefresh();
     } catch (err) {
@@ -454,7 +510,7 @@ export function AdminConsoleView({
             Admin Access Control & DynamoDB
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Manage users, movie assignments, teams, access roles, and inspect live DynamoDB records.
+            Manage users, Production House access, teams, access roles, and inspect live DynamoDB records.
           </p>
         </div>
 
@@ -513,10 +569,10 @@ export function AdminConsoleView({
           <div className="lg:col-span-2 bg-white border border-slate-200 rounded-lg overflow-hidden">
             <div className="px-5 py-3.5 border-b border-slate-200">
               <h2 className="text-sm font-semibold text-slate-900">
-                User Accounts, Roles & Movie Access
+                User Accounts, Roles & Production House Access
               </h2>
               <p className="text-slate-500 mt-0.5">
-                Assign movies to non-admin users so their login displays only assigned campaigns.
+                Assign Production Houses to non-admin users so their login automatically grants access to all movies under those Production Houses.
               </p>
             </div>
 
@@ -529,9 +585,14 @@ export function AdminConsoleView({
                   mem.roleType,
                   accessRoles,
                 );
-                const movieLabels = (mem.assignedMovieIds || [])
-                  .map((id) => projectMap.get(id)?.title)
-                  .filter(Boolean);
+                const memberHouses = getMemberProductionHouses(mem, projects);
+                const matchingMovieCount = projects.filter((p) =>
+                  memberHouses.some(
+                    (h) =>
+                      normalizeProductionHouse(h) ===
+                      normalizeProductionHouse(p.productionHouse),
+                  ),
+                ).length;
 
                 return (
                   <div key={mem.id} className="p-4 space-y-3">
@@ -549,12 +610,12 @@ export function AdminConsoleView({
                           {mem.title} · {mem.email} · {mem.org}
                         </div>
                         <div className="text-[11px] text-slate-500 mt-0.5">
-                          Assigned Movies:{' '}
+                          Production Houses:{' '}
                           <span className="font-medium text-slate-700">
                             {mem.roleType === 'Admin'
-                              ? 'All Movies (Admin Access)'
-                              : movieLabels.length > 0
-                                ? movieLabels.join(', ')
+                              ? 'All Production Houses (Admin Access)'
+                              : memberHouses.length > 0
+                                ? `${memberHouses.join(', ')} (${matchingMovieCount} ${matchingMovieCount === 1 ? 'movie' : 'movies'})`
                                 : 'None assigned'}
                           </span>
                         </div>
@@ -727,21 +788,19 @@ export function AdminConsoleView({
                         <div>
                           <div className="flex items-center justify-between mb-1">
                             <label className="text-slate-600 font-medium">
-                              Assigned Movies ({editUserMovieIds.length})
+                              Assigned Production Houses ({editUserHouses.length})
                             </label>
                             <div className="flex items-center gap-2 text-[11px]">
                               <button
                                 type="button"
-                                onClick={() =>
-                                  setEditUserMovieIds(projects.map((p) => p.id))
-                                }
+                                onClick={() => setEditUserHouses(houseStats.list)}
                                 className="text-slate-600 hover:text-slate-900 underline"
                               >
                                 Select All
                               </button>
                               <button
                                 type="button"
-                                onClick={() => setEditUserMovieIds([])}
+                                onClick={() => setEditUserHouses([])}
                                 className="text-slate-500 hover:text-slate-900 underline"
                               >
                                 Clear
@@ -749,30 +808,78 @@ export function AdminConsoleView({
                             </div>
                           </div>
                           <div className="max-h-32 overflow-y-auto border border-slate-200 rounded divide-y divide-slate-100 bg-white">
-                            {projects.map((proj) => (
-                              <label
-                                key={proj.id}
-                                className="flex items-center gap-2 px-2.5 py-1.5 cursor-pointer hover:bg-slate-50"
-                              >
-                                <input
-                                  type="checkbox"
-                                  checked={editUserMovieIds.includes(proj.id)}
-                                  onChange={() =>
-                                    toggleMovieSelection(
-                                      editUserMovieIds,
-                                      setEditUserMovieIds,
-                                      proj.id,
-                                    )
-                                  }
-                                />
-                                <span className="text-slate-800 truncate">
-                                  {proj.title}{' '}
-                                  <span className="text-slate-400 font-mono">
-                                    ({proj.code})
-                                  </span>
-                                </span>
-                              </label>
-                            ))}
+                            {houseStats.list.length === 0 ? (
+                              <div className="px-2.5 py-2 text-slate-400">
+                                No Production Houses found yet. Add one below.
+                              </div>
+                            ) : (
+                              houseStats.list.map((house) => {
+                                const norm = normalizeProductionHouse(house);
+                                const count = houseStats.movieCounts.get(norm) || 0;
+                                const checked = editUserHouses.some(
+                                  (h) => normalizeProductionHouse(h) === norm,
+                                );
+                                return (
+                                  <label
+                                    key={house}
+                                    className="flex items-center gap-2 px-2.5 py-1.5 cursor-pointer hover:bg-slate-50"
+                                  >
+                                    <input
+                                      type="checkbox"
+                                      checked={checked}
+                                      onChange={() =>
+                                        toggleHouseSelection(
+                                          editUserHouses,
+                                          setEditUserHouses,
+                                          house,
+                                        )
+                                      }
+                                    />
+                                    <span className="text-slate-800 truncate">
+                                      {house}{' '}
+                                      <span className="text-slate-400 font-mono">
+                                        ({count} {count === 1 ? 'movie' : 'movies'})
+                                      </span>
+                                    </span>
+                                  </label>
+                                );
+                              })
+                            )}
+                          </div>
+                          <div className="mt-1.5 flex items-center gap-1.5">
+                            <input
+                              value={editCustomHouseInput}
+                              onChange={(e) =>
+                                setEditCustomHouseInput(e.target.value)
+                              }
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.preventDefault();
+                                  addCustomHouseToSelection(
+                                    editCustomHouseInput,
+                                    () => setEditCustomHouseInput(''),
+                                    editUserHouses,
+                                    setEditUserHouses,
+                                  );
+                                }
+                              }}
+                              placeholder="Add new Production House..."
+                              className="flex-1 h-7 px-2 rounded border border-slate-200 bg-white text-[11px]"
+                            />
+                            <button
+                              type="button"
+                              onClick={() =>
+                                addCustomHouseToSelection(
+                                  editCustomHouseInput,
+                                  () => setEditCustomHouseInput(''),
+                                  editUserHouses,
+                                  setEditUserHouses,
+                                )
+                              }
+                              className="h-7 px-2.5 rounded border border-slate-200 bg-white text-[11px] font-medium text-slate-700 hover:bg-slate-100"
+                            >
+                              + Add
+                            </button>
                           </div>
                         </div>
 
@@ -920,21 +1027,19 @@ export function AdminConsoleView({
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="text-slate-600">
-                  Assigned Movies ({assignedMovieIds.length})
+                  Assigned Production Houses ({assignedHouses.length})
                 </label>
                 <div className="flex items-center gap-2 text-[11px]">
                   <button
                     type="button"
-                    onClick={() =>
-                      setAssignedMovieIds(projects.map((p) => p.id))
-                    }
+                    onClick={() => setAssignedHouses(houseStats.list)}
                     className="text-slate-600 hover:text-slate-900 underline"
                   >
                     All
                   </button>
                   <button
                     type="button"
-                    onClick={() => setAssignedMovieIds([])}
+                    onClick={() => setAssignedHouses([])}
                     className="text-slate-500 hover:text-slate-900 underline"
                   >
                     Clear
@@ -942,31 +1047,80 @@ export function AdminConsoleView({
                 </div>
               </div>
               <div className="max-h-32 overflow-y-auto border border-slate-200 rounded divide-y divide-slate-100 bg-slate-50/40">
-                {projects.map((proj) => (
-                  <label
-                    key={proj.id}
-                    className="flex items-center gap-2 px-2.5 py-1.5 cursor-pointer hover:bg-slate-50"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={assignedMovieIds.includes(proj.id)}
-                      onChange={() =>
-                        toggleMovieSelection(
-                          assignedMovieIds,
-                          setAssignedMovieIds,
-                          proj.id,
-                        )
-                      }
-                    />
-                    <span className="truncate text-slate-800">
-                      {proj.title}{' '}
-                      <span className="text-slate-400 font-mono">
-                        ({proj.code})
-                      </span>
-                    </span>
-                  </label>
-                ))}
+                {houseStats.list.length === 0 ? (
+                  <div className="px-2.5 py-2 text-slate-400">
+                    No Production Houses available. Add one below.
+                  </div>
+                ) : (
+                  houseStats.list.map((house) => {
+                    const norm = normalizeProductionHouse(house);
+                    const count = houseStats.movieCounts.get(norm) || 0;
+                    const checked = assignedHouses.some(
+                      (h) => normalizeProductionHouse(h) === norm,
+                    );
+                    return (
+                      <label
+                        key={house}
+                        className="flex items-center gap-2 px-2.5 py-1.5 cursor-pointer hover:bg-slate-50"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() =>
+                            toggleHouseSelection(
+                              assignedHouses,
+                              setAssignedHouses,
+                              house,
+                            )
+                          }
+                        />
+                        <span className="truncate text-slate-800">
+                          {house}{' '}
+                          <span className="text-slate-400 font-mono">
+                            ({count} {count === 1 ? 'movie' : 'movies'})
+                          </span>
+                        </span>
+                      </label>
+                    );
+                  })
+                )}
               </div>
+              <div className="mt-1.5 flex items-center gap-1.5">
+                <input
+                  value={customHouseInput}
+                  onChange={(e) => setCustomHouseInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      addCustomHouseToSelection(
+                        customHouseInput,
+                        () => setCustomHouseInput(''),
+                        assignedHouses,
+                        setAssignedHouses,
+                      );
+                    }
+                  }}
+                  placeholder="Add new Production House..."
+                  className="flex-1 h-7 px-2 rounded border border-slate-200 bg-white text-[11px]"
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    addCustomHouseToSelection(
+                      customHouseInput,
+                      () => setCustomHouseInput(''),
+                      assignedHouses,
+                      setAssignedHouses,
+                    )
+                  }
+                  className="h-7 px-2.5 rounded border border-slate-200 bg-white text-[11px] font-medium text-slate-700 hover:bg-slate-100"
+                >
+                  + Add
+                </button>
+              </div>
+              <p className="text-[11px] text-slate-400 mt-1">
+                Users automatically gain access to all movies under their assigned Production Houses.
+              </p>
             </div>
 
             <button

@@ -7,6 +7,7 @@ import {
   CAMPAIGN_PHASES,
   isValidPosterRef,
   MasterTask,
+  memberHasProductionHouse,
   TeamMember,
 } from '../../shared/types';
 import {api} from '../lib/api';
@@ -15,6 +16,7 @@ import {PosterImage} from './PosterImage';
 interface OnboardingWizardProps {
   masterTasks: MasterTask[];
   teamMembers: TeamMember[];
+  productionHouses?: string[];
   activeActorId: string;
   onComplete: (newProjectId: string) => Promise<void>;
 }
@@ -37,6 +39,7 @@ const POSTER_PRESETS = [
 export function OnboardingWizard({
   masterTasks,
   teamMembers,
+  productionHouses = [],
   activeActorId,
   onComplete,
 }: OnboardingWizardProps) {
@@ -73,6 +76,13 @@ export function OnboardingWizard({
       tasks: masterTasks.filter((m) => m.phase === phase),
     }));
   }, [masterTasks]);
+
+  const eligibleReviewers = useMemo(() => {
+    if (!productionHouse.trim()) return [];
+    return teamMembers.filter((m) =>
+      memberHasProductionHouse(m, productionHouse),
+    );
+  }, [teamMembers, productionHouse]);
 
   function toggleTask(id: string) {
     setSelectedTaskIds((prev) =>
@@ -299,11 +309,39 @@ export function OnboardingWizard({
                   </label>
                   <input
                     required
-                    placeholder="Partner studio name"
+                    list="onboarding-production-houses"
+                    placeholder="Select or enter studio name"
                     value={productionHouse}
                     onChange={(e) => setProductionHouse(e.target.value)}
                     className="w-full h-9 px-3 rounded border border-slate-200"
                   />
+                  <datalist id="onboarding-production-houses">
+                    {productionHouses.map((house) => (
+                      <option key={house} value={house} />
+                    ))}
+                  </datalist>
+                  {productionHouses.length > 0 && (
+                    <div className="mt-1.5 flex flex-wrap gap-1">
+                      {productionHouses.slice(0, 6).map((house) => (
+                        <button
+                          key={house}
+                          type="button"
+                          onClick={() => setProductionHouse(house)}
+                          className={`px-2 py-0.5 rounded border text-[11px] transition-colors ${
+                            productionHouse.trim().toLowerCase() ===
+                            house.toLowerCase()
+                              ? 'border-slate-900 bg-slate-900 text-white'
+                              : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                          }`}
+                        >
+                          {house}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  <p className="text-[11px] text-slate-400 mt-1">
+                    Users assigned to this Production House automatically gain access to the movie.
+                  </p>
                 </div>
               </div>
 
@@ -615,7 +653,7 @@ export function OnboardingWizard({
               Define Approval Hierarchy & Launch Campaign
             </h2>
             <p className="text-slate-500 mt-0.5">
-              Optionally assign reviewers across the 3-tier chain, or leave unassigned to configure after assigning movie team personnel.
+              Optionally assign reviewers from <span className="font-medium text-slate-700">{productionHouse || 'this Production House'}</span>, or leave unassigned to configure later.
             </p>
           </div>
 
@@ -628,12 +666,14 @@ export function OnboardingWizard({
                 Initial verification of deliverable completeness & technical specs.
               </p>
               <select
-                value={l1Id}
+                value={
+                  eligibleReviewers.some((m) => m.id === l1Id) ? l1Id : ''
+                }
                 onChange={(e) => setL1Id(e.target.value)}
                 className="w-full h-9 px-2.5 rounded border border-slate-200 bg-white"
               >
                 <option value="">-- No User Assigned (Default) --</option>
-                {teamMembers.map((m) => (
+                {eligibleReviewers.map((m) => (
                   <option key={m.id} value={m.id}>
                     {m.name} ({m.org})
                   </option>
@@ -649,12 +689,14 @@ export function OnboardingWizard({
                 Brand positioning, creative quality, and campaign alignment review.
               </p>
               <select
-                value={l2Id}
+                value={
+                  eligibleReviewers.some((m) => m.id === l2Id) ? l2Id : ''
+                }
                 onChange={(e) => setL2Id(e.target.value)}
                 className="w-full h-9 px-2.5 rounded border border-slate-200 bg-white"
               >
                 <option value="">-- No User Assigned (Default) --</option>
-                {teamMembers.map((m) => (
+                {eligibleReviewers.map((m) => (
                   <option key={m.id} value={m.id}>
                     {m.name} ({m.org})
                   </option>
@@ -670,12 +712,14 @@ export function OnboardingWizard({
                 Final studio & filmmaker sign-off before public release.
               </p>
               <select
-                value={l3Id}
+                value={
+                  eligibleReviewers.some((m) => m.id === l3Id) ? l3Id : ''
+                }
                 onChange={(e) => setL3Id(e.target.value)}
                 className="w-full h-9 px-2.5 rounded border border-slate-200 bg-white"
               >
                 <option value="">-- No User Assigned (Default) --</option>
-                {teamMembers.map((m) => (
+                {eligibleReviewers.map((m) => (
                   <option key={m.id} value={m.id}>
                     {m.name} ({m.org})
                   </option>

@@ -20,6 +20,7 @@ import {PriorityText, WorkflowStatusText} from './StatusText';
 interface ReportingDashboardProps {
   projects: MovieProject[];
   tasks: ProjectTask[];
+  productionHouses?: string[];
   userRole: MemberRoleType;
   accessRoles?: AccessRoleConfig[];
   onNavigate: (section: NavSection, projectId?: string) => void;
@@ -64,6 +65,7 @@ function isTaskFinished(task: ProjectTask): boolean {
 export function ReportingDashboard({
   projects,
   tasks,
+  productionHouses = [],
   userRole,
   accessRoles,
   onNavigate,
@@ -411,7 +413,7 @@ export function ReportingDashboard({
         <div className="divide-y divide-slate-200">
           {projects.length === 0 ? (
             <div className="p-8 text-center text-xs text-slate-500">
-              No movie campaigns are currently assigned to your account. Contact an Administrator for movie access.
+              No movie campaigns belong to your assigned Production Houses yet. Contact an Administrator for Production House access.
             </div>
           ) : (
             projects.map((proj) => {
@@ -670,6 +672,7 @@ export function ReportingDashboard({
                   </label>
                   <input
                     required
+                    list="edit-production-houses"
                     value={editingMovie.productionHouse}
                     onChange={(e) =>
                       setEditingMovie({
@@ -679,6 +682,14 @@ export function ReportingDashboard({
                     }
                     className="w-full h-9 px-3 rounded border border-slate-200"
                   />
+                  <datalist id="edit-production-houses">
+                    {productionHouses.map((house) => (
+                      <option key={house} value={house} />
+                    ))}
+                  </datalist>
+                  <p className="text-[11px] text-slate-400 mt-1">
+                    Users assigned to this Production House automatically access this movie.
+                  </p>
                 </div>
               </div>
 

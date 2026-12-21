@@ -8,8 +8,11 @@ import {
   CAMPAIGN_PHASES,
   CampaignPhase,
   DEFAULT_TEAMS,
+  getMemberProductionHouses,
+  memberHasProductionHouse,
   MemberRoleType,
   MovieProject,
+  normalizeProductionHouse,
   OrganizationTeam,
   ProjectStatus,
   ProjectTask,
@@ -27,8 +30,10 @@ interface ProjectConfigViewProps {
   onSelectProject: (id: string) => void;
   tasks: ProjectTask[];
   teamMembers: TeamMember[];
+  productionHouses: string[];
   teams?: TeamConfig[];
   accessRoles?: AccessRoleConfig[];
+  currentUser?: TeamMember;
   currentUserRole?: MemberRoleType;
   activeActorId: string;
   onRefresh: () => Promise<void>;
@@ -40,8 +45,10 @@ export function ProjectConfigView({
   onSelectProject,
   tasks,
   teamMembers,
+  productionHouses,
   teams,
   accessRoles,
+  currentUser,
   currentUserRole,
   activeActorId,
   onRefresh,
@@ -95,9 +102,10 @@ export function ProjectConfigView({
   );
   const [newMemRole, setNewMemRole] = useState<MemberRoleType>('Executor');
   const [newMemPassword, setNewMemPassword] = useState('');
-  const [newMemMovieIds, setNewMemMovieIds] = useState<string[]>(() =>
-    project ? [project.id] : [],
+  const [newMemHouses, setNewMemHouses] = useState<string[]>(() =>
+    project?.productionHouse ? [project.productionHouse] : [],
   );
+  const [newCustomHouseInput, setNewCustomHouseInput] = useState('');
 
   // Hierarchy editing state
   const [hierarchyDraft, setHierarchyDraft] = useState<ApprovalStepConfig[]>(
@@ -108,11 +116,15 @@ export function ProjectConfigView({
     if (project) {
       setHierarchyDraft(project.approvalHierarchy);
       setNewTaskDue(project.releaseDate);
-      setNewMemMovieIds((prev) =>
-        prev.includes(project.id) ? prev : [project.id],
-      );
+      setNewMemHouses((prev) => {
+        const targetNorm = normalizeProductionHouse(project.productionHouse);
+        if (!targetNorm) return prev;
+        return prev.some((h) => normalizeProductionHouse(h) === targetNorm)
+          ? prev
+          : [project.productionHouse];
+      });
     }
-  }, [project?.id]);
+  }, [project?.id, project?.productionHouse]);
 
   const projectTasks = useMemo(
     () => tasks.filter((t) => t.projectId === project?.id),
@@ -122,11 +134,44 @@ export function ProjectConfigView({
   const movieAssignedMembers = useMemo(() => {
     if (!project) return [];
     return teamMembers.filter((m) =>
-      Array.isArray(m.assignedMovieIds)
-        ? m.assignedMovieIds.includes(project.id)
-        : project.teamMemberIds.includes(m.id),
+      memberHasProductionHouse(m, project.productionHouse, projects),
     );
-  }, [teamMembers, project?.id, project?.teamMemberIds]);
+  }, [teamMembers, project?.productionHouse, projects]);
+
+  const selectableProductionHouses = useMemo(() => {
+    const canonical = new Map<string, string>();
+    const add = (raw: string | undefined) => {
+      const trimmed = (raw || '').trim();
+      const norm = normalizeProductionHouse(trimmed);
+      if (trimmed && !canonical.has(norm)) {
+        canonical.set(norm, trimmed);
+      }
+    };
+    if (currentUserRole === 'Admin') {
+      for (const h of productionHouses) add(h);
+      for (const p of projects) add(p.productionHouse);
+      for (const m of teamMembers) {
+        for (const h of getMemberProductionHouses(m, projects)) add(h);
+      }
+      for (const h of newMemHouses) add(h);
+    } else {
+      if (project?.productionHouse) add(project.productionHouse);
+      if (currentUser) {
+        for (const h of getMemberProductionHouses(currentUser, projects)) {
+          add(h);
+        }
+      }
+    }
+    return Array.from(canonical.values()).sort((a, b) => a.localeCompare(b));
+  }, [
+    currentUserRole,
+    currentUser,
+    productionHouses,
+    projects,
+    teamMembers,
+    newMemHouses,
+    project?.productionHouse,
+  ]);
 
   const customTaskEligibleMembers = useMemo(
     () => movieAssignedMembers.filter((m) => m.org === newTaskTeam),
@@ -243,39 +288,50 @@ export function ProjectConfigView({
     }
   }
 
-  function toggleNewMemMovie(movieId: string) {
-    setNewMemMovieIds((prev) =>
-      prev.includes(movieId)
-        ? prev.filter((id) => id !== movieId)
-        : [...prev, movieId],
+  function toggleNewMemHouse(house: string) {
+    const norm = normalizeProductionHouse(house);
+    setNewMemHouses((prev) =>
+      prev.some((h) => normalizeProductionHouse(h) === norm)
+        ? prev.filter((h) => normalizeProductionHouse(h) !== norm)
+        : [...prev, house],
     );
+  }
+
+  function handleAddCustomHouseToNewMem() {
+    const trimmed = newCustomHouseInput.trim();
+    if (!trimmed) return;
+    const norm = normalizeProductionHouse(trimmed);
+    setNewMemHouses((prev) => {
+      if (prev.some((h) => normalizeProductionHouse(h) === norm)) return prev;
+      const canonical =
+        selectableProductionHouses.find(
+          (h) => normalizeProductionHouse(h) === norm,
+        ) || trimmed;
+      return [...prev, canonical];
+    });
+    setNewCustomHouseInput('');
   }
 
   async function toggleExistingMemberForProject(member: TeamMember) {
     if (togglingMemberId) return;
     setErrorMsg('');
     setTogglingMemberId(member.id);
-    const currentAssigned = Array.isArray(member.assignedMovieIds)
-      ? member.assignedMovieIds
-      : project.teamMemberIds.includes(member.id)
-        ? [project.id]
-        : [];
-    const isCurrentlyAssigned = currentAssigned.includes(project.id);
-    const nextProjectMembers = isCurrentlyAssigned
-      ? project.teamMemberIds.filter((id) => id !== member.id)
-      : Array.from(new Set([...project.teamMemberIds, member.id]));
+    const isCurrentlyAssigned = memberHasProductionHouse(
+      member,
+      project.productionHouse,
+      projects,
+    );
 
     try {
-      await api.updateProject(
-        project.id,
-        {teamMemberIds: nextProjectMembers},
-        activeActorId,
-      );
+      await api.toggleProductionHouseMember(project.id, {
+        memberId: member.id,
+        assigned: !isCurrentlyAssigned,
+      });
       await onRefresh();
       setSavingMsg(
         isCurrentlyAssigned
-          ? `Unassigned ${member.name} from ${project.title}`
-          : `Assigned ${member.name} to ${project.title}`,
+          ? `Removed ${member.name} from ${project.productionHouse}`
+          : `Assigned ${member.name} to ${project.productionHouse}`,
       );
       setTimeout(() => setSavingMsg(''), 2500);
     } catch (err) {
@@ -300,7 +356,7 @@ export function ProjectConfigView({
           email: newMemEmail.trim(),
           org: newMemOrg,
           roleType: newMemRole,
-          assignedMovieIds: newMemMovieIds,
+          assignedProductionHouses: newMemHouses,
           ...(newMemPassword ? {password: newMemPassword} : {}),
         },
         activeActorId,
@@ -309,8 +365,9 @@ export function ProjectConfigView({
       setNewMemTitle('');
       setNewMemEmail('');
       setNewMemPassword('');
-      setNewMemMovieIds([project.id]);
-      setSavingMsg('Personnel added and movie assignments synced.');
+      setNewCustomHouseInput('');
+      setNewMemHouses(project.productionHouse ? [project.productionHouse] : []);
+      setSavingMsg('Personnel added and Production House access synced.');
       setTimeout(() => setSavingMsg(''), 3000);
       await onRefresh();
     } catch (err) {
@@ -752,10 +809,11 @@ export function ProjectConfigView({
             <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2">
               <div>
                 <h2 className="text-sm font-semibold text-slate-900">
-                  Team Assignment Directory · {project.title}
+                  Production House Team Directory · {project.productionHouse}
                 </h2>
                 <p className="text-[11px] text-slate-500 mt-0.5">
-                  Toggle assignment to control movie access and eligible hierarchy reviewers.
+                  Users assigned to <span className="font-medium text-slate-700">{project.productionHouse}</span> automatically access{' '}
+                  <span className="font-medium text-slate-700">{project.title}</span> and all movies under this Production House.
                 </p>
               </div>
               <span className="font-mono text-[11px] text-slate-500 shrink-0">
@@ -767,6 +825,7 @@ export function ProjectConfigView({
                 const isAssigned = movieAssignedMembers.some(
                   (m) => m.id === mem.id,
                 );
+                const memHouses = getMemberProductionHouses(mem, projects);
                 return (
                   <div
                     key={mem.id}
@@ -778,6 +837,10 @@ export function ProjectConfigView({
                       </div>
                       <div className="text-[11px] text-slate-500 truncate">
                         {mem.title} · {mem.email}
+                      </div>
+                      <div className="text-[11px] text-slate-400 truncate mt-0.5">
+                        Production Houses:{' '}
+                        {memHouses.length > 0 ? memHouses.join(', ') : 'None assigned'}
                       </div>
                     </div>
                     <div className="flex items-center gap-4 shrink-0">
@@ -909,19 +972,19 @@ export function ProjectConfigView({
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="text-slate-600">
-                  Assigned Movies ({newMemMovieIds.length})
+                  Assigned Production Houses ({newMemHouses.length})
                 </label>
                 <div className="flex items-center gap-2 text-[11px]">
                   <button
                     type="button"
-                    onClick={() => setNewMemMovieIds(projects.map((p) => p.id))}
+                    onClick={() => setNewMemHouses(selectableProductionHouses)}
                     className="text-slate-600 hover:text-slate-900 underline"
                   >
                     All
                   </button>
                   <button
                     type="button"
-                    onClick={() => setNewMemMovieIds([])}
+                    onClick={() => setNewMemHouses([])}
                     className="text-slate-500 hover:text-slate-900 underline"
                   >
                     Clear
@@ -929,25 +992,57 @@ export function ProjectConfigView({
                 </div>
               </div>
               <div className="max-h-32 overflow-y-auto border border-slate-200 rounded divide-y divide-slate-100 bg-slate-50/40">
-                {projects.map((proj) => (
-                  <label
-                    key={proj.id}
-                    className="flex items-center gap-2 px-2.5 py-1.5 cursor-pointer hover:bg-slate-50"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={newMemMovieIds.includes(proj.id)}
-                      onChange={() => toggleNewMemMovie(proj.id)}
-                    />
-                    <span className="truncate text-slate-800">
-                      {proj.title}{' '}
-                      <span className="text-slate-400 font-mono">
-                        ({proj.code})
+                {selectableProductionHouses.map((house) => {
+                  const norm = normalizeProductionHouse(house);
+                  const checked = newMemHouses.some(
+                    (h) => normalizeProductionHouse(h) === norm,
+                  );
+                  const movieCount = projects.filter(
+                    (p) => normalizeProductionHouse(p.productionHouse) === norm,
+                  ).length;
+                  return (
+                    <label
+                      key={house}
+                      className="flex items-center gap-2 px-2.5 py-1.5 cursor-pointer hover:bg-slate-50"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleNewMemHouse(house)}
+                      />
+                      <span className="truncate text-slate-800">
+                        {house}{' '}
+                        <span className="text-slate-400 font-mono">
+                          ({movieCount} {movieCount === 1 ? 'movie' : 'movies'})
+                        </span>
                       </span>
-                    </span>
-                  </label>
-                ))}
+                    </label>
+                  );
+                })}
               </div>
+              {currentUserRole === 'Admin' && (
+                <div className="mt-1.5 flex items-center gap-1.5">
+                  <input
+                    value={newCustomHouseInput}
+                    onChange={(e) => setNewCustomHouseInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddCustomHouseToNewMem();
+                      }
+                    }}
+                    placeholder="Add new Production House..."
+                    className="flex-1 h-7 px-2 rounded border border-slate-200 bg-white text-[11px]"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddCustomHouseToNewMem}
+                    className="h-7 px-2.5 rounded border border-slate-200 bg-white text-[11px] font-medium text-slate-700 hover:bg-slate-100"
+                  >
+                    + Add
+                  </button>
+                </div>
+              )}
             </div>
 
             <button
@@ -968,13 +1063,13 @@ export function ProjectConfigView({
               Project Hierarchical Approval Chain
             </h2>
             <p className="text-slate-500 mt-0.5">
-              Define who reviews and signs off promotional deliverables at each escalation tier (limited to users assigned to {project.title}).
+              Define who reviews and signs off promotional deliverables at each escalation tier (limited to users assigned to {project.productionHouse}).
             </p>
           </div>
 
           {movieAssignedMembers.length === 0 && (
             <div className="p-3 rounded bg-amber-50 border border-amber-200 text-amber-800">
-              No users are assigned to {project.title}. Assign users in the Assigned Teams tab or Admin Console to populate Assigned Reviewers.
+              No users are assigned to {project.productionHouse}. Assign users in the Assigned Teams tab or Admin Console to populate Assigned Reviewers.
             </div>
           )}
 

@@ -260,6 +260,7 @@ export interface TeamMember {
   roleType: MemberRoleType;
   email: string;
   avatarUrl?: string;
+  assignedProductionHouses?: string[];
   assignedMovieIds?: string[];
   hasPassword?: boolean;
 }
@@ -302,8 +303,79 @@ export interface BootstrapPayload {
   teams: TeamConfig[];
   accessRoles: AccessRoleConfig[];
   masterTasks: MasterTask[];
+  productionHouses: string[];
   projects: MovieProject[];
   projectTasks: ProjectTask[];
+}
+
+export function normalizeProductionHouse(name: string | undefined): string {
+  return (name || '').trim().toLowerCase();
+}
+
+export function getMemberProductionHouses(
+  member: Pick<
+    TeamMember,
+    'assignedProductionHouses' | 'assignedMovieIds' | 'id'
+  >,
+  allProjects: MovieProject[],
+): string[] {
+  if (Array.isArray(member.assignedProductionHouses)) {
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (const raw of member.assignedProductionHouses) {
+      const trimmed = (raw || '').trim();
+      const norm = trimmed.toLowerCase();
+      if (trimmed && !seen.has(norm)) {
+        seen.add(norm);
+        out.push(trimmed);
+      }
+    }
+    return out;
+  }
+  const legacyMovieIds = Array.isArray(member.assignedMovieIds)
+    ? member.assignedMovieIds
+    : allProjects
+        .filter((p) => p.teamMemberIds.includes(member.id))
+        .map((p) => p.id);
+  const seen = new Set<string>();
+  const houses: string[] = [];
+  for (const proj of allProjects) {
+    if (!legacyMovieIds.includes(proj.id)) continue;
+    const trimmed = (proj.productionHouse || '').trim();
+    const norm = trimmed.toLowerCase();
+    if (trimmed && !seen.has(norm)) {
+      seen.add(norm);
+      houses.push(trimmed);
+    }
+  }
+  return houses;
+}
+
+export function memberHasProductionHouse(
+  member: Pick<
+    TeamMember,
+    'assignedProductionHouses' | 'assignedMovieIds' | 'id'
+  >,
+  productionHouse: string | undefined,
+  allProjects: MovieProject[] = [],
+): boolean {
+  const target = normalizeProductionHouse(productionHouse);
+  if (!target) return false;
+  return getMemberProductionHouses(member, allProjects).some(
+    (h) => normalizeProductionHouse(h) === target,
+  );
+}
+
+export function canUserAccessProject(
+  user: Pick<
+    TeamMember,
+    'roleType' | 'assignedProductionHouses' | 'assignedMovieIds' | 'id'
+  >,
+  project: MovieProject,
+  allProjects: MovieProject[] = [project],
+): boolean {
+  if (user.roleType === 'Admin') return true;
+  return memberHasProductionHouse(user, project.productionHouse, allProjects);
 }
 
 export interface AuthStatusPayload {

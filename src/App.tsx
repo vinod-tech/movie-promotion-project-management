@@ -39,6 +39,7 @@ export default function App() {
   const [teams, setTeams] = useState<TeamConfig[]>([]);
   const [accessRoles, setAccessRoles] = useState<AccessRoleConfig[]>([]);
   const [masterTasks, setMasterTasks] = useState<MasterTask[]>([]);
+  const [productionHouses, setProductionHouses] = useState<string[]>([]);
   const [projects, setProjects] = useState<MovieProject[]>([]);
   const [projectTasks, setProjectTasks] = useState<ProjectTask[]>([]);
   const [selectedProjectId, setSelectedProjectId] = useState<string>('');
@@ -73,6 +74,7 @@ export default function App() {
       setTeams(data.teams || []);
       setAccessRoles(data.accessRoles || []);
       setMasterTasks(data.masterTasks);
+      setProductionHouses(data.productionHouses || []);
       setProjects(data.projects);
       setProjectTasks(data.projectTasks);
       setHasLoadedOnce(true);
@@ -115,6 +117,7 @@ export default function App() {
     setTeams([]);
     setAccessRoles([]);
     setMasterTasks([]);
+    setProductionHouses([]);
     setProjects([]);
     setProjectTasks([]);
     checkAuthStatus();
@@ -271,6 +274,7 @@ export default function App() {
                   <ReportingDashboard
                     projects={projects}
                     tasks={projectTasks}
+                    productionHouses={productionHouses}
                     userRole={userRole}
                     accessRoles={accessRoles}
                     onNavigate={handleNavigate}
@@ -294,6 +298,7 @@ export default function App() {
                   <OnboardingWizard
                     masterTasks={masterTasks}
                     teamMembers={teamMembers}
+                    productionHouses={productionHouses}
                     activeActorId={currentUser.id}
                     onComplete={async (newProjectId) => {
                       await refreshData();
@@ -317,8 +322,10 @@ export default function App() {
                     onSelectProject={setSelectedProjectId}
                     tasks={projectTasks}
                     teamMembers={teamMembers}
+                    productionHouses={productionHouses}
                     teams={teams}
                     accessRoles={accessRoles}
+                    currentUser={currentUser}
                     currentUserRole={userRole}
                     activeActorId={currentUser.id}
                     onRefresh={refreshData}
@@ -356,6 +363,7 @@ export default function App() {
                     currentUser={currentUser}
                     teamMembers={teamMembers}
                     projects={projects}
+                    productionHouses={productionHouses}
                     teams={teams}
                     accessRoles={accessRoles}
                     onRefresh={refreshData}

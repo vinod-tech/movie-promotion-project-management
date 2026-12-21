@@ -96,7 +96,7 @@ export const api = {
     email: string;
     org: OrganizationTeam;
     roleType: MemberRoleType;
-    assignedMovieIds?: string[];
+    assignedProductionHouses?: string[];
     password?: string;
   }) =>
     request<TeamMember>('/api/admin/users', {
@@ -112,7 +112,7 @@ export const api = {
       email: string;
       org: OrganizationTeam;
       roleType: MemberRoleType;
-      assignedMovieIds: string[];
+      assignedProductionHouses: string[];
       password: string;
     }>,
   ) =>
@@ -208,6 +208,18 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+
+  toggleProductionHouseMember: (
+    projectId: string,
+    payload: {memberId: string; assigned: boolean},
+  ) =>
+    request<{member: TeamMember; productionHouse: string; assigned: boolean}>(
+      `/api/projects/${encodeURIComponent(projectId)}/production-house-members`,
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      },
+    ),
 
   createMasterTask: (
     payload: Omit<MasterTask, 'id' | 'updatedAt' | 'active'>,
